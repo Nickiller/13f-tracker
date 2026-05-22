@@ -1,16 +1,13 @@
 tickers:
+  - MU
+  - SNDK
+  - LITE
+  - COHR
   - NVDA
-  - MSFT
-  - GOOGL
-  - AMZN
-  - META
-  - AAPL
-  - TSLA
   - AVGO
-  - AMD
   - TSM
-  - ASML
-  - ORCL
-  - CRM
-  - NFLX
-  - PLTR
+  - GOOGL
+  - MSFT
+  - INTC
+  - ARM
+  - AMD

@@ -42,17 +42,30 @@ def prev_quarter(year: int, quarter: int) -> tuple[int, int]:
     return (year - 1, 4) if quarter == 1 else (year, quarter - 1)
 
 
-def fetch_funds(api_key: str, funds: list[dict], year: int, quarter: int, *, force: bool = False) -> None:
-    py, pq = prev_quarter(year, quarter)
+def trailing_quarters(year: int, quarter: int, n: int) -> list[tuple[int, int]]:
+    """Return [(year, q), ...] for the last n quarters, most-recent first."""
+    out = [(year, quarter)]
+    y, q = year, quarter
+    for _ in range(n - 1):
+        y, q = prev_quarter(y, q)
+        out.append((y, q))
+    return out
+
+
+def fetch_funds(api_key: str, funds: list[dict], year: int, quarter: int, *, force: bool = False, trail_quarters: int = 4) -> None:
+    qs = trailing_quarters(year, quarter, trail_quarters)
     for f in funds:
         cik = f["cik"]
         name = f.get("name", cik)
-        ext = fmp.holder_extract(api_key, cik, year, quarter, force=force)
-        ext_prev = fmp.holder_extract(api_key, cik, py, pq, force=force)
+        counts = []
+        for (y, q) in qs:
+            b = fmp.holder_extract(api_key, cik, y, q, force=force)
+            counts.append(len(b.get("response") or []) if isinstance(b.get("response"), list) else 0)
         perf = fmp.holder_performance_summary(api_key, cik, force=force)
         ind = fmp.holder_industry_breakdown(api_key, cik, year, quarter, force=force)
         n = lambda b: len(b.get("response") or []) if isinstance(b.get("response"), list) else 0
-        print(f"  fund {cik} {name:42s} extract={n(ext):4d}  prev={n(ext_prev):4d}  perf={n(perf):3d}  industry={n(ind):3d}")
+        trail_str = " ".join(f"{y}Q{q}={c}" for (y, q), c in zip(qs, counts))
+        print(f"  fund {cik} {name:42s} {trail_str}  perf={n(perf):3d}  industry={n(ind):3d}")
 
 
 def fetch_tickers(api_key: str, tickers: list[str], year: int, quarter: int, *, max_pages: int = 5, page_limit: int = 100, force: bool = False) -> None:

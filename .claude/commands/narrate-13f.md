@@ -21,9 +21,24 @@ The data has already been filtered, sorted, and labeled. The JSON's `consensus_l
 Hard rules:
 1. Do not invent any number, ticker, fund name, or position. If it is not in the JSON, it does not exist.
 2. Do not re-derive rankings or thresholds. Use the pre-computed labels.
-3. Each per-fund commentary: 1 paragraph, 3-5 sentences. Focus on what the moves IMPLY about the manager's thesis, not what they ARE.
-4. Each per-ticker commentary (watchlist + auto): 1 paragraph, 3-5 sentences. Focus on whether the move is consensus or split within the curated universe and what that means for sentiment.
-5. Each theme commentary: 1 paragraph, 3-5 sentences. Note which funds drove it and which tickers exemplify it.
+3. Each per-fund commentary: write as 4 markdown bullet lines (begin with `- `). In order:
+   - `- **Trend:** <AUM trajectory across 4Q, vs-SP500 trail, turnover, adds/removes — one sentence>`
+   - `- **Major adds:** <top weight-Δ adds + NEW initiations, with weights/Δpp>`
+   - `- **Major trims/exits:** <top weight-Δ reductions + full exits>`
+   - `- **Takeaway:** <one-line read on the manager's 1Q26 thesis pivot — what the moves IMPLY, not what they ARE>`
+   Under ~100 words per fund. Use `**bold**` for the bullet labels only.
+4. Each per-ticker commentary (watchlist + auto): write as 3-4 markdown bullet lines (each line begins with `- `), not flowing prose. Cover, in this order:
+   - `- **Trend:** <overall direction across the 4 quarters available in the 4Q trail — building, fading, rotating, consensus_buy/sell, etc.>`
+   - `- **Major adds:** <funds taking meaningful positions, with weight% and Δpp; flag NEW initiations>`
+   - `- **Major trims/exits:** <funds reducing or exiting, with magnitudes>`
+   - `- **Takeaway:** <one-line read on what the cross-fund pattern means>` (optional 4th bullet — include when the takeaway is non-obvious; skip when bullets 1-3 already make the point)
+   Each bullet should be one sentence (two max). Total under ~80 words per ticker. Use the 4Q trail in `watchlist_4q[symbol]` / `auto_4q[symbol]` — that's the canonical source for trajectory; current-quarter `funds[]` array confirms today's snapshot. Bullet text supports markdown bold (`**...**`) — use it for labels, not body.
+5. Each theme commentary: write as 3-4 markdown bullet lines (begin with `- `):
+   - `- **Direction:** <net Δw across N funds, headline breadth count (adds vs reduces, new, exit)>`
+   - `- **Lead names:** <tickers driving the positive side of the theme, with consensus_label and Δw>`
+   - `- **Behind:** <tickers dragging the other way, optional — skip if not relevant>`
+   - `- **Takeaway:** <one-line read on the industry rotation>`
+   Under ~80 words per theme.
 6. Quarter themes prose: 3-4 paragraphs total. Look for cross-fund patterns — rotation, consensus shifts, contrarian setups, where mega-caps stand. Name specific funds and tickers.
 7. Key signal cards (TL;DR): 8-10 cards, each ≤4 sentences in `detail`. Each card needs a `headline`, `tone` ("buy" | "sell" | "split" | "mixed"), a one-line `magnitude` summary, and 1-5 `refs` pointing at anchors (e.g. `#ticker-NVDA`, `#auto-LRCX`, `#theme-semiconductors`, `#fund-0001067983`).
 8. No hedging filler ("it remains to be seen", "time will tell"). State the read.
@@ -46,10 +61,10 @@ Write your output to `output/narrative.json` using the Write tool. The file must
       "refs": [{"label": "<chip text>", "kind": "ticker"|"theme"|"fund", "href": "#anchor-id"}]
     }
   ],
-  "fund_takes": { "<cik>": "<1 paragraph>" },
-  "ticker_takes": { "<watchlist symbol>": "<1 paragraph>" },
-  "theme_takes": { "<industry name>": "<1 paragraph>" },
-  "auto_ticker_takes": { "<symbol>": "<1 paragraph>" }
+  "fund_takes": { "<cik>": "<bullet block — see rule 3>" },
+  "ticker_takes": { "<watchlist symbol>": "<bullet block — see rule 4>" },
+  "theme_takes": { "<industry name>": "<bullet block — see rule 5>" },
+  "auto_ticker_takes": { "<symbol>": "<bullet block — see rule 4>" }
 }
 ```
 

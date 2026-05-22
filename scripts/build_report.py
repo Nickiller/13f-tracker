@@ -45,6 +45,16 @@ def prev_quarter(year: int, quarter: int) -> tuple[int, int]:
     return (year - 1, 4) if quarter == 1 else (year, quarter - 1)
 
 
+def trailing_quarters(year: int, quarter: int, n: int) -> list[tuple[int, int]]:
+    """Return [(year, q), ...] for the last n quarters, most-recent first."""
+    out = [(year, quarter)]
+    y, q = year, quarter
+    for _ in range(n - 1):
+        y, q = prev_quarter(y, q)
+        out.append((y, q))
+    return out
+
+
 def safe_pct(numerator: float | None, denominator: float | None) -> float | None:
     if numerator is None or denominator is None or denominator == 0:
         return None
@@ -593,6 +603,98 @@ def build_cross_fund_signals(funds_out: list[dict], watchlist: list[str], api_ke
     }
 
 
+def build_4q_trail(funds_cfg: list[dict], symbols: list[str], year: int, quarter: int) -> dict[str, list[dict]]:
+    """Per ticker → list of curated-fund 4Q trails.
+
+    For each input symbol, return the per-fund (shares, weight, weight_chg)
+    trajectory across the last 4 quarters. Only includes curated funds that
+    held the position in at least one of those quarters. Quarters where the
+    fund did not hold the ticker are recorded with shares=0/weight=0 so the
+    trail stays aligned across funds.
+
+    Output shape:
+      { "NVDA": [ {fund_cik, fund_name, latest_weight, quarters: [...]}, ... ] }
+    Trail in `quarters` is oldest → newest (4 entries).
+    """
+    target_syms = {s.upper() for s in symbols}
+    quarters_old_to_new = list(reversed(trailing_quarters(year, quarter, 4)))
+
+    fund_q_holdings: dict[str, dict[tuple[int, int], dict]] = {}
+    for fc in funds_cfg:
+        cik = fc["cik"]
+        per_q: dict[tuple[int, int], dict] = {}
+        for (y, q) in quarters_old_to_new:
+            ext = load_cached(cik, "extract", f"{y}Q{q}") or {}
+            rows = ext.get("response") or []
+            total = sum(r.get("value") or 0 for r in rows)
+            by_sym: dict[str, dict] = {}
+            for r in rows:
+                sym = (r.get("symbol") or "").upper()
+                if not sym:
+                    continue
+                sym = SYMBOL_ALIASES.get(sym, sym)
+                existing = by_sym.get(sym)
+                if existing:
+                    existing["shares"] = (existing.get("shares") or 0) + (r.get("shares") or 0)
+                    existing["value"] = (existing.get("value") or 0) + (r.get("value") or 0)
+                else:
+                    by_sym[sym] = {
+                        "shares": r.get("shares") or 0,
+                        "value": r.get("value") or 0,
+                    }
+            per_q[(y, q)] = {"total": total, "by_symbol": by_sym}
+        fund_q_holdings[cik] = per_q
+
+    result: dict[str, list[dict]] = {}
+    fund_name_by_cik = {fc["cik"]: fc.get("name", fc["cik"]) for fc in funds_cfg}
+
+    for symbol in target_syms:
+        trails = []
+        for fc in funds_cfg:
+            cik = fc["cik"]
+            per_q = fund_q_holdings.get(cik, {})
+            trail_qs = []
+            prev_weight = None
+            prev_shares = 0
+            ever_held = False
+            for (y, q) in quarters_old_to_new:
+                snap = per_q.get((y, q)) or {"total": 0, "by_symbol": {}}
+                row = snap["by_symbol"].get(symbol)
+                shares = (row or {}).get("shares") or 0
+                value = (row or {}).get("value") or 0
+                total = snap["total"]
+                weight = (value / total * 100) if total else 0.0
+                if shares > 0:
+                    ever_held = True
+                weight_chg = None if prev_weight is None else weight - prev_weight
+                shares_chg = None if prev_weight is None else shares - prev_shares
+                trail_qs.append({
+                    "quarter_label": f"{y}Q{q}",
+                    "shares": shares,
+                    "value": value,
+                    "weight": round(weight, 3),
+                    "weight_chg": round(weight_chg, 3) if weight_chg is not None else None,
+                    "shares_chg": shares_chg,
+                    "is_new": (prev_weight is not None and prev_shares == 0 and shares > 0),
+                    "is_sold_out": (prev_weight is not None and prev_shares > 0 and shares == 0),
+                })
+                prev_weight = weight
+                prev_shares = shares
+            if not ever_held:
+                continue
+            trails.append({
+                "fund_cik": cik,
+                "fund_name": fund_name_by_cik.get(cik, cik),
+                "quarters": trail_qs,
+                "latest_weight": trail_qs[-1]["weight"],
+                "latest_shares": trail_qs[-1]["shares"],
+            })
+        trails.sort(key=lambda t: (-t["latest_weight"], -t["latest_shares"]))
+        if trails:
+            result[symbol] = trails
+    return result
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("quarter", help="e.g. 2024Q4")
@@ -621,14 +723,145 @@ def main() -> None:
             print(f"  skip ticker {sym} — no analytics cached", file=sys.stderr)
 
     cross = build_cross_fund_signals(funds_out, watchlist, api_key=fmp.load_api_key())
+    # Compute 4Q trails for watchlist + every auto-detected ticker, so each
+    # card can show the per-fund weight trajectory across 2025Q2 → 2026Q1.
+    trail_symbols = list({s.upper() for s in watchlist} | {t["symbol"] for t in cross["auto_tickers"]})
+    all_4q = build_4q_trail(funds_cfg, trail_symbols, year, q)
+    watchlist_4q = {s.upper(): all_4q[s.upper()] for s in watchlist if s.upper() in all_4q}
+
+    # Ensure every watchlist ticker has a card in auto_tickers/auto_groups —
+    # even if no curated fund flagged it as a top-10 / top-5 move. Synthesize
+    # the per-fund snapshot from the 4Q trail (most recent quarter + Δw vs prior).
+    api_key_for_industry = None
+    try:
+        api_key_for_industry = fmp.load_api_key()
+    except Exception:
+        pass
+    existing_syms = {t["symbol"] for t in cross["auto_tickers"]}
+    skipped_ciks = {fc["cik"] for fc in funds_cfg} - {f["cik"] for f in funds_out}
+    for sym in {s.upper() for s in watchlist}:
+        if sym in existing_syms:
+            continue
+        trails = all_4q.get(sym) or []
+        if not trails:
+            continue
+        funds_view = []
+        adds = reduced = new_init = exits = 0
+        net_w = 0.0
+        total_abs_w = 0.0
+        for tr in trails:
+            if tr["fund_cik"] in skipped_ciks:
+                continue  # fund had no current-quarter data (e.g. Vanguard 2026Q1)
+            last_q = tr["quarters"][-1]
+            prev_q = tr["quarters"][-2] if len(tr["quarters"]) >= 2 else {"shares": 0, "weight": 0}
+            if last_q["shares"] == 0 and prev_q["shares"] == 0:
+                continue  # fund never held it in current or prior quarter
+            wchg = last_q.get("weight_chg") or 0
+            schg = last_q["shares"] - (prev_q.get("shares") or 0)
+            funds_view.append({
+                "fund_cik": tr["fund_cik"],
+                "fund_name": tr["fund_name"],
+                "weight": round(last_q["weight"], 2),
+                "weight_chg": round(wchg, 2),
+                "shares_chg": schg,
+                "is_new": last_q.get("is_new", False),
+                "is_sold_out": last_q.get("is_sold_out", False),
+                "roles": [],
+            })
+            if wchg > 0 or last_q.get("is_new"):
+                adds += 1
+            elif wchg < 0 or last_q.get("is_sold_out"):
+                reduced += 1
+            if last_q.get("is_new"):
+                new_init += 1
+            if last_q.get("is_sold_out"):
+                exits += 1
+            net_w += wchg
+            total_abs_w += abs(wchg)
+        if not funds_view:
+            continue
+        movers = adds + reduced
+        if movers == 0:
+            label = "no_change"
+        elif adds / movers >= 0.7:
+            label = "consensus_buy"
+        elif reduced / movers >= 0.7:
+            label = "consensus_sell"
+        else:
+            label = "mixed"
+        industry = lookup_industry_via_profile(sym, api_key_for_industry) if api_key_for_industry else None
+        company_name = sym
+        if api_key_for_industry:
+            try:
+                prof = fmp.profile(api_key_for_industry, sym)
+                rows = prof.get("response") or []
+                if rows:
+                    company_name = rows[0].get("companyName") or rows[0].get("name") or sym
+            except Exception:
+                pass
+        row = {
+            "symbol": sym,
+            "name": company_name,
+            "industry": industry,
+            "in_watchlist": True,
+            "fund_count": len(funds_view),
+            "added_count": adds,
+            "reduced_count": reduced,
+            "new_count": new_init,
+            "exit_count": exits,
+            "net_weight_chg": round(net_w, 2),
+            "total_abs_weight": round(total_abs_w, 2),
+            "consensus_label": label,
+            "signal_strength": 0.0,
+            "funds": sorted(funds_view, key=lambda x: -abs(x.get("weight_chg") or 0)),
+        }
+        cross["auto_tickers"].append(row)
+        # Slot into auto_groups (find matching industry or create one)
+        target = next((g for g in cross["auto_groups"] if g["industry"] == (industry or "Uncategorized")), None)
+        if target is None:
+            target = {
+                "industry": industry or "Uncategorized",
+                "tickers": [],
+                "total_signal": 0,
+                "net_weight_chg": 0.0,
+            }
+            cross["auto_groups"].append(target)
+        target["tickers"].append(row)
+        target["net_weight_chg"] = round(target["net_weight_chg"] + row["net_weight_chg"], 2)
+
+    # Split watchlist vs non-watchlist for the two distinct sections.
+    watchlist_set = {s.upper() for s in watchlist}
+    watchlist_tickers = [t for t in cross["auto_tickers"] if t["symbol"] in watchlist_set]
+    # Preserve the order from config/watchlist.yaml
+    config_order = {s.upper(): i for i, s in enumerate(watchlist)}
+    watchlist_tickers.sort(key=lambda t: config_order.get(t["symbol"], 999))
+    non_watchlist_tickers = [t for t in cross["auto_tickers"] if t["symbol"] not in watchlist_set]
+
+    # Filter auto_groups to non-watchlist tickers only; drop empty groups.
+    non_watchlist_groups = []
+    for g in cross["auto_groups"]:
+        tickers = [t for t in g["tickers"] if t["symbol"] not in watchlist_set]
+        if not tickers:
+            continue
+        non_watchlist_groups.append({
+            **g,
+            "tickers": tickers,
+            "net_weight_chg": round(sum(t.get("net_weight_chg") or 0 for t in tickers), 2),
+        })
+
+    # 4Q trails for non-watchlist auto tickers.
+    auto_4q = {sym: all_4q[sym] for sym in {t["symbol"] for t in non_watchlist_tickers} if sym in all_4q}
 
     report = {
         "quarter": args.quarter.upper(),
         "generated_at": datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
         "funds": funds_out,
         "watchlist": tickers_out,
-        "auto_tickers": cross["auto_tickers"],
-        "auto_groups": cross["auto_groups"],
+        "watchlist_4q": watchlist_4q,
+        "watchlist_tickers": watchlist_tickers,
+        "auto_tickers": non_watchlist_tickers,
+        "auto_groups": non_watchlist_groups,
+        "auto_4q": auto_4q,
         "themes": cross["themes"],
         "universe_size": len(funds_cfg),
     }

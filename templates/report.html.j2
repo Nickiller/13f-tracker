@@ -1,3 +1,91 @@
+{% macro render_prose(text) %}
+{% set ns = namespace(in_list=false) %}
+{% for line in text.split('\n') %}
+  {% set s = line.strip() %}
+  {% if s.startswith('- ') or s.startswith('• ') %}
+    {% if not ns.in_list %}<ul class="list-disc pl-5 space-y-1 mb-2">{% set ns.in_list = true %}{% endif %}
+    <li>{{ s[2:].strip() | md_inline }}</li>
+  {% elif s %}
+    {% if ns.in_list %}</ul>{% set ns.in_list = false %}{% endif %}
+    <p>{{ s | md_inline }}</p>
+  {% endif %}
+{% endfor %}
+{% if ns.in_list %}</ul>{% endif %}
+{% endmacro %}
+
+{% macro render_ticker_card(t, trail_map, narrative) %}
+{% set trail = (trail_map or {}).get(t.symbol) %}
+<details id="auto-{{ t.symbol }}" class="signal-card bg-white rounded-xl border border-slate-200 group overflow-hidden">
+  <summary class="p-4 select-none hover:bg-slate-50">
+    <div class="flex items-start justify-between gap-2">
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-lg">{{ t.symbol }}</span>
+          <span class="chip {% if t.consensus_label=='consensus_buy' %}chip-buy{% elif t.consensus_label=='consensus_sell' %}chip-sell{% else %}chip-mixed{% endif %}">{{ t.consensus_label }}</span>
+          {% if t.in_watchlist %}<span class="chip chip-watch">watch</span>{% endif %}
+        </div>
+        <div class="text-xs text-slate-500 mt-0.5 truncate">{{ t.name }}</div>
+        <div class="flex items-center flex-wrap gap-x-2 gap-y-1 mt-2 text-xs num">
+          <span class="text-slate-600">{{ t.fund_count }} funds</span>
+          <span class="text-slate-400">·</span>
+          <span class="delta-pos">+{{ t.added_count }}</span>
+          <span class="text-slate-400">/</span>
+          <span class="delta-neg">-{{ t.reduced_count }}</span>
+          {% if t.new_count %}<span class="chip chip-new">{{ t.new_count }} new</span>{% endif %}
+          {% if t.exit_count %}<span class="chip chip-soldout">{{ t.exit_count }} exit</span>{% endif %}
+          <span class="text-slate-400">·</span>
+          <span class="{% if t.net_weight_chg > 0 %}delta-pos{% elif t.net_weight_chg < 0 %}delta-neg{% else %}delta-zero{% endif %}">net Δw {{ '%+.2f'|format(t.net_weight_chg) }}pp</span>
+        </div>
+      </div>
+      <span class="text-slate-400 group-open:rotate-180 transition-transform text-lg leading-none">⌄</span>
+    </div>
+  </summary>
+  {% set take_text = (narrative.auto_ticker_takes or {}).get(t.symbol) or (narrative.ticker_takes or {}).get(t.symbol) %}
+  {% if take_text %}
+  <div class="px-4 py-3 border-t border-slate-100">
+    <div class="narr-block py-3 pr-3 rounded">
+      <div class="label">Take</div>
+      <div class="prose-narr text-sm">{{ render_prose(take_text) }}</div>
+    </div>
+  </div>
+  {% endif %}
+  {% if trail %}
+  <div class="overflow-x-auto border-t border-slate-100">
+    <table class="w-full text-[11px] num">
+      <thead><tr class="text-slate-400 bg-slate-50/50">
+        <th class="text-left px-4 py-1.5">Fund</th>
+        {% for q in trail[0].quarters %}
+        <th class="text-right px-2 py-1.5">{{ q.quarter_label }}</th>
+        {% endfor %}
+      </tr></thead>
+      <tbody>
+        {% for ft in trail %}
+        <tr class="border-t border-slate-50">
+          <td class="px-4 py-1.5"><a href="#fund-{{ ft.fund_cik }}" class="hover:text-indigo-600">{{ ft.fund_name }}</a></td>
+          {% for q in ft.quarters %}
+          <td class="text-right px-2 py-1.5">
+            {% if q.shares == 0 and (q.weight_chg is none or q.weight_chg == 0) %}
+              <span class="text-slate-300">—</span>
+            {% else %}
+              <div class="{% if q.shares == 0 %}text-slate-400{% endif %}">{{ '%.2f'|format(q.weight) }}%</div>
+              {% if q.weight_chg is not none and q.weight_chg != 0 %}
+                <div class="text-[10px] {% if q.weight_chg > 0 %}delta-pos{% elif q.weight_chg < 0 %}delta-neg{% else %}delta-zero{% endif %}">{{ '%+.2f'|format(q.weight_chg) }}pp</div>
+              {% endif %}
+              {% if q.is_new %}<span class="chip chip-new" style="font-size:9px;padding:0 4px">new</span>{% endif %}
+              {% if q.is_sold_out %}<span class="chip chip-soldout" style="font-size:9px;padding:0 4px">exit</span>{% endif %}
+            {% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="px-4 py-3 text-xs text-slate-400 border-t border-slate-100">No 4-quarter trail available.</div>
+  {% endif %}
+</details>
+{% endmacro %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -67,6 +155,7 @@
     <span class="font-bold text-indigo-600 whitespace-nowrap">13F · {{ data.quarter }}</span>
     <a href="#tldr" data-section="tldr" class="nav-link text-slate-600 whitespace-nowrap">TL;DR</a>
     <a href="#themes" data-section="themes" class="nav-link text-slate-600 whitespace-nowrap">Themes</a>
+    <a href="#watchlist" data-section="watchlist" class="nav-link text-slate-600 whitespace-nowrap">Watchlist</a>
     <a href="#auto-tickers" data-section="auto-tickers" class="nav-link text-slate-600 whitespace-nowrap">Cross-fund tickers</a>
     <button id="funds-trigger" type="button" data-section="funds" class="nav-link text-slate-600 whitespace-nowrap inline-flex items-center gap-1" aria-haspopup="true" aria-expanded="false">
       Funds <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="opacity-60"><polyline points="6 9 12 15 18 9"></polyline></svg>
@@ -113,7 +202,16 @@
 
   <!-- TL;DR INTERACTIVE -->
   <section id="tldr" class="mb-8">
-    <h2 class="text-2xl font-bold mb-3">TL;DR — key signals</h2>
+    <details class="group">
+      <summary class="select-none cursor-pointer flex items-baseline justify-between gap-3 mb-2 hover:opacity-90">
+        <div>
+          <h2 class="text-2xl font-bold inline">TL;DR — key signals</h2>
+          <span class="ml-2 text-xs text-slate-400 num">{{ (narrative.key_signals or []) | length }} cards</span>
+        </div>
+        <span class="text-xs text-slate-500 group-open:hidden">▸ click to expand</span>
+        <span class="text-xs text-slate-500 hidden group-open:inline">▾ collapse</span>
+      </summary>
+      <div class="mt-3">
     {% if narrative.key_signals %}
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
       {% for s in narrative.key_signals %}
@@ -160,14 +258,24 @@
       </div>
     </details>
     {% endif %}
+      </div>
+    </details>
   </section>
 
   <!-- CROSS-FUND THEMES -->
   {% if data.themes %}
   <section id="themes" class="mb-10">
-    <h2 class="text-2xl font-bold mb-2">Cross-fund themes</h2>
-    <p class="text-sm text-slate-500 mb-4">Industries where multiple curated funds moved in size this quarter — auto-detected from per-fund position changes.</p>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <details class="group">
+      <summary class="select-none cursor-pointer flex items-baseline justify-between gap-3 mb-2 hover:opacity-90">
+        <div>
+          <h2 class="text-2xl font-bold inline">Cross-fund themes</h2>
+          <span class="ml-2 text-xs text-slate-400 num">{{ data.themes | length }} industries</span>
+        </div>
+        <span class="text-xs text-slate-500 group-open:hidden">▸ click to expand</span>
+        <span class="text-xs text-slate-500 hidden group-open:inline">▾ collapse</span>
+      </summary>
+      <p class="text-sm text-slate-500 mb-4 mt-2">Industries where multiple curated funds moved in size this quarter — auto-detected from per-fund position changes.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       {% for th in data.themes %}
       {% set slug = th.industry | replace(' ','-') | replace(',','') | replace('&','and') | replace('--','-') | lower %}
       <details id="theme-{{ slug }}" class="bg-white rounded-xl border border-slate-200 overflow-hidden group">
@@ -201,7 +309,7 @@
         <div class="px-4 py-3 border-t border-slate-100">
           <div class="narr-block py-3 pr-3 rounded">
             <div class="label">Take</div>
-            <div class="prose-narr text-sm">{% for para in narrative.theme_takes[th.industry].split('\n\n') if para.strip() %}<p>{{ para.strip() }}</p>{% endfor %}</div>
+            <div class="prose-narr text-sm">{{ render_prose(narrative.theme_takes[th.industry]) }}</div>
           </div>
         </div>
         {% endif %}
@@ -225,92 +333,77 @@
         </table>
       </details>
       {% endfor %}
-    </div>
+      </div>
+    </details>
+  </section>
+  {% endif %}
+
+  <!-- WATCHLIST TICKERS (curated list — 4Q trail per fund) -->
+  {% if data.watchlist_tickers %}
+  <section id="watchlist" class="mb-10">
+    <details open class="group">
+      <summary class="select-none cursor-pointer flex items-baseline justify-between gap-3 mb-3 pb-2 border-b border-slate-200 hover:opacity-90">
+        <div>
+          <h2 class="text-2xl font-bold inline">Watchlist</h2>
+          <span class="ml-2 text-xs text-slate-400 num">{{ data.watchlist_tickers | length }} tickers · curated</span>
+        </div>
+        <span class="text-xs text-slate-500 group-open:hidden">▸ click to expand</span>
+        <span class="text-xs text-slate-500 hidden group-open:inline">▾ collapse</span>
+      </summary>
+      <p class="text-xs text-slate-500 mb-3">Last 4 quarters of per-fund weight per ticker.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {% for t in data.watchlist_tickers %}
+          {{ render_ticker_card(t, data.watchlist_4q, narrative) }}
+        {% endfor %}
+      </div>
+    </details>
   </section>
   {% endif %}
 
   <!-- AUTO-DETECTED TICKERS (grouped by industry) -->
   {% if data.auto_groups %}
   <section id="auto-tickers" class="mb-10">
-    <h2 class="text-2xl font-bold mb-2">Cross-fund tickers</h2>
-    <p class="text-sm text-slate-500 mb-6">Tickers where 2+ curated funds took meaningful action this quarter — grouped by industry and filtered to tech sectors via <code class="text-xs bg-slate-100 px-1 rounded">config/tech_sectors.yaml</code>. Watchlist names are flagged with a <span class="chip chip-watch align-middle">watch</span> chip.</p>
-    <div class="space-y-8">
-      {% for g in data.auto_groups %}
-      <div>
-        <div class="flex items-baseline gap-3 mb-3 pb-2 border-b border-slate-200">
-          <h3 class="text-lg font-bold text-slate-800">{{ g.industry }}</h3>
-          <span class="text-xs num text-slate-500">{{ g.tickers | length }} ticker{{ 's' if g.tickers|length != 1 else '' }}</span>
-          <span class="text-xs num {% if g.net_weight_chg > 0 %}delta-pos{% elif g.net_weight_chg < 0 %}delta-neg{% else %}delta-zero{% endif %}">net Δw {{ '%+.2f'|format(g.net_weight_chg) }}pp</span>
+    <details open class="group">
+      <summary class="select-none cursor-pointer flex items-baseline justify-between gap-3 mb-2 hover:opacity-90">
+        <div>
+          <h2 class="text-2xl font-bold inline">Cross-fund tickers</h2>
+          <span class="ml-2 text-xs text-slate-400 num">{{ data.auto_tickers | length }} tickers · {{ data.auto_groups | length }} industries</span>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {% for t in g.tickers %}
-          <details id="auto-{{ t.symbol }}" class="signal-card bg-white rounded-xl border border-slate-200 group overflow-hidden">
-            <summary class="p-4 select-none hover:bg-slate-50">
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center gap-2">
-                    <span class="font-bold text-lg">{{ t.symbol }}</span>
-                    <span class="chip {% if t.consensus_label=='consensus_buy' %}chip-buy{% elif t.consensus_label=='consensus_sell' %}chip-sell{% else %}chip-mixed{% endif %}">{{ t.consensus_label }}</span>
-                  </div>
-                  <div class="text-xs text-slate-500 mt-0.5 truncate">{{ t.name }}</div>
-                  <div class="flex items-center flex-wrap gap-x-2 gap-y-1 mt-2 text-xs num">
-                    <span class="text-slate-600">{{ t.fund_count }} funds</span>
-                    <span class="text-slate-400">·</span>
-                    <span class="delta-pos">+{{ t.added_count }}</span>
-                    <span class="text-slate-400">/</span>
-                    <span class="delta-neg">-{{ t.reduced_count }}</span>
-                    {% if t.new_count %}<span class="chip chip-new">{{ t.new_count }} new</span>{% endif %}
-                    {% if t.exit_count %}<span class="chip chip-soldout">{{ t.exit_count }} exit</span>{% endif %}
-                  </div>
-                  <div class="mt-2 text-xs num {% if t.net_weight_chg > 0 %}delta-pos{% elif t.net_weight_chg < 0 %}delta-neg{% else %}delta-zero{% endif %}">net Δw {{ '%+.2f'|format(t.net_weight_chg) }}pp</div>
-                </div>
-                <span class="text-slate-400 group-open:rotate-180 transition-transform text-lg leading-none">⌄</span>
-              </div>
-            </summary>
-            {% set take_text = (narrative.auto_ticker_takes or {}).get(t.symbol) or (narrative.ticker_takes or {}).get(t.symbol) %}
-            {% if take_text %}
-            <div class="px-4 py-3 border-t border-slate-100">
-              <div class="narr-block py-3 pr-3 rounded">
-                <div class="label">Take</div>
-                <div class="prose-narr text-sm">{% for para in take_text.split('\n\n') if para.strip() %}<p>{{ para.strip() }}</p>{% endfor %}</div>
-              </div>
-            </div>
-            {% endif %}
-            <table class="w-full text-xs num border-t border-slate-100">
-              <thead><tr class="text-slate-400">
-                <th class="text-left px-4 py-1.5">Fund</th>
-                <th class="text-right px-2 py-1.5">Weight</th>
-                <th class="text-right px-2 py-1.5">Δ Weight</th>
-                <th class="text-right px-2 py-1.5">Δ Shares</th>
-                <th class="text-left px-2 py-1.5">Tag</th>
-              </tr></thead>
-              <tbody>
-                {% for f in t.funds %}
-                <tr class="border-t border-slate-50">
-                  <td class="px-4 py-1.5"><a href="#fund-{{ f.fund_cik }}" class="hover:text-indigo-600">{{ f.fund_name }}</a></td>
-                  <td class="text-right px-2 py-1.5">{{ '%.2f'|format(f.weight) if f.weight is not none else '—' }}%</td>
-                  <td class="text-right px-2 py-1.5 {% if (f.weight_chg or 0) > 0 %}delta-pos{% elif (f.weight_chg or 0) < 0 %}delta-neg{% else %}delta-zero{% endif %}">{{ '%+.2f'|format(f.weight_chg) if f.weight_chg is not none else '—' }}pp</td>
-                  <td class="text-right px-2 py-1.5 {% if (f.shares_chg or 0) > 0 %}delta-pos{% elif (f.shares_chg or 0) < 0 %}delta-neg{% else %}delta-zero{% endif %}">{{ '{:+,}'.format(f.shares_chg) if f.shares_chg is not none else '—' }}</td>
-                  <td class="px-2 py-1.5">{% if f.is_new %}<span class="chip chip-new">new</span>{% endif %}{% if f.is_sold_out %}<span class="chip chip-soldout">exit</span>{% endif %}</td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </details>
-          {% endfor %}
+        <span class="text-xs text-slate-500 group-open:hidden">▸ click to expand</span>
+        <span class="text-xs text-slate-500 hidden group-open:inline">▾ collapse</span>
+      </summary>
+      <p class="text-sm text-slate-500 mb-6 mt-2">Tickers <em>not</em> on the watchlist where 2+ curated funds took meaningful action — grouped by industry and filtered to tech sectors via <code class="text-xs bg-slate-100 px-1 rounded">config/tech_sectors.yaml</code>. Each card shows the per-fund weight trail across the last 4 quarters.</p>
+      <div class="space-y-8">
+        {% for g in data.auto_groups %}
+        <div>
+          <div class="flex items-baseline gap-3 mb-3 pb-2 border-b border-slate-200">
+            <h3 class="text-lg font-bold text-slate-800">{{ g.industry }}</h3>
+            <span class="text-xs num text-slate-500">{{ g.tickers | length }} ticker{{ 's' if g.tickers|length != 1 else '' }}</span>
+            <span class="text-xs num {% if g.net_weight_chg > 0 %}delta-pos{% elif g.net_weight_chg < 0 %}delta-neg{% else %}delta-zero{% endif %}">net Δw {{ '%+.2f'|format(g.net_weight_chg) }}pp</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {% for t in g.tickers %}
+              {{ render_ticker_card(t, data.auto_4q, narrative) }}
+            {% endfor %}
+          </div>
         </div>
+        {% endfor %}
       </div>
-      {% endfor %}
-    </div>
+    </details>
   </section>
   {% endif %}
 
   <!-- PER-FUND CARDS -->
   <section id="funds" class="mb-10">
-    <div class="flex items-baseline justify-between mb-4">
-      <h2 class="text-2xl font-bold">Funds</h2>
-      <span class="text-xs text-slate-400">{{ data.funds | length }} managers · use the Funds dropdown in the top nav to jump</span>
-    </div>
+    <details open class="group">
+      <summary class="select-none cursor-pointer flex items-baseline justify-between gap-3 mb-4 hover:opacity-90">
+        <div>
+          <h2 class="text-2xl font-bold inline">Funds</h2>
+          <span class="ml-2 text-xs text-slate-400 num">{{ data.funds | length }} managers</span>
+        </div>
+        <span class="text-xs text-slate-500 group-open:hidden">▸ click to expand</span>
+        <span class="text-xs text-slate-500 hidden group-open:inline">▾ collapse</span>
+      </summary>
     <div class="space-y-6">
       {% for f in data.funds %}
       <article id="fund-{{ f.cik }}" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
@@ -356,7 +449,7 @@
         <div class="px-6 py-4 border-b border-slate-100">
           <div class="narr-block py-3 pr-3 rounded">
             <div class="label">Take</div>
-            <div class="prose-narr">{% for para in narrative.fund_takes[f.cik].split('\n\n') if para.strip() %}<p>{{ para.strip() }}</p>{% endfor %}</div>
+            <div class="prose-narr">{{ render_prose(narrative.fund_takes[f.cik]) }}</div>
           </div>
         </div>
         {% endif %}
@@ -465,6 +558,7 @@
       </article>
       {% endfor %}
     </div>
+    </details>
   </section>
 
   <!-- Scroll to top -->
@@ -508,13 +602,52 @@ const sectorPalette = { pos: '#15803d', neg: '#b91c1c' };
 {% endif %}
 {% endfor %}
 
+// Row-paired collapse: when one card in a grid row opens/closes, sync its row peers.
+// Lets users compare two/three cards on the same screen line at once.
+function setupRowSync(grid) {
+  const cards = Array.from(grid.querySelectorAll(':scope > details'));
+  if (cards.length < 2) return;
+  const getColCount = () => {
+    const cs = window.getComputedStyle(grid);
+    const cols = cs.gridTemplateColumns.split(' ').filter(Boolean).length;
+    return Math.max(1, cols);
+  };
+  let syncing = false;
+  cards.forEach((card, idx) => {
+    card.addEventListener('toggle', () => {
+      if (syncing) return;
+      const colCount = getColCount();
+      const rowStart = Math.floor(idx / colCount) * colCount;
+      const rowEnd = Math.min(rowStart + colCount, cards.length);
+      syncing = true;
+      try {
+        for (let i = rowStart; i < rowEnd; i++) {
+          if (cards[i] !== card && cards[i].open !== card.open) {
+            cards[i].open = card.open;
+          }
+        }
+      } finally {
+        syncing = false;
+      }
+    });
+  });
+}
+
 // Expand details when navigated to via anchor
 document.addEventListener('DOMContentLoaded', () => {
+  // Wire row-sync to any grid that holds multiple <details> cards (ticker cards, theme cards, TL;DR cards).
+  document.querySelectorAll('.grid').forEach(g => {
+    if (g.querySelectorAll(':scope > details').length >= 2) setupRowSync(g);
+  });
+
   const expandTarget = () => {
     const hash = window.location.hash;
     if (!hash) return;
     const el = document.querySelector(hash);
-    if (el && el.tagName === 'DETAILS') el.open = true;
+    if (!el) return;
+    if (el.tagName === 'DETAILS') el.open = true;
+    // If the anchor points to a <section> with a top-level collapsible, open it.
+    el.querySelectorAll(':scope > details').forEach(d => d.open = true);
   };
   expandTarget();
   window.addEventListener('hashchange', expandTarget);
