@@ -100,6 +100,13 @@
           <span><span class="delta-pos font-semibold">+green</span> increase / outperformance</span>
           <span><span class="delta-neg font-semibold">−red</span> decrease / underperformance</span>
         </div>
+        <div class="font-semibold text-slate-700 mt-3 mb-1.5">Breadth counters — <span class="num">+X / −Y</span></div>
+        <ul class="list-disc pl-5 space-y-0.5">
+          <li><b>On a single ticker</b> (e.g. <span class="num">+8 / −6</span> on AMZN): count of curated funds that <i>added</i> vs <i>reduced</i> this specific ticker.</li>
+          <li><b>On an industry theme</b> (e.g. <span class="num">+43 / −14</span> on Semis): total instances of <i>(any fund × any ticker)</i> add vs reduce actions inside that industry. Aggregates breadth across every ticker in the group, so the number is naturally larger.</li>
+        </ul>
+        <div class="font-semibold text-slate-700 mt-3 mb-1.5">Net Δw column</div>
+        <p>Magnitude side of the trade: sum of each curated fund's QoQ <i>portfolio-weight change</i> (in percentage points) across all funds that hold the ticker. Positive = the adders pushed weight up more than the trimmers pulled it down. <b>Read it together with the consensus label</b> — <code class="text-[11px] bg-slate-100 px-1 rounded">mixed + big +Δw</code> means funds disagree on direction but the believers are sizing up harder than the skeptics are stepping back.</p>
       </div>
     </details>
   </header>
