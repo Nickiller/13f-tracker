@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>13F Movement Report — {{ data.quarter }}</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  body { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; scroll-behavior: smooth; }
+  .prose-narr { max-width: 68ch; line-height: 1.75; color: #334155; font-size: 0.95rem; }
+  .prose-narr p { margin-bottom: 0.85rem; }
+  .prose-narr p:last-child { margin-bottom: 0; }
+  .narr-block { border-left: 3px solid #c7d2fe; padding-left: 1rem; background: #f8fafc; }
+  .narr-block .label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em; color: #6366f1; font-weight: 700; margin-bottom: 0.35rem; }
+  .num { font-variant-numeric: tabular-nums; }
+  .chip { font-size: 0.7rem; padding: 0.1rem 0.5rem; border-radius: 9999px; font-weight: 600; display: inline-block; }
+  .chip-buy { background: #dcfce7; color: #166534; }
+  .chip-sell { background: #fee2e2; color: #991b1b; }
+  .chip-mixed { background: #e0e7ff; color: #3730a3; }
+  .chip-new { background: #c7d2fe; color: #312e81; }
+  .chip-soldout { background: #fecaca; color: #7f1d1d; }
+  .chip-watch { background: #f1f5f9; color: #475569; }
+  details summary { cursor: pointer; list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+  .delta-pos { color: #15803d; }
+  .delta-neg { color: #b91c1c; }
+  .delta-zero { color: #6b7280; }
+  .signal-card { transition: all 0.15s ease; }
+  .signal-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+  .nav-link { transition: color 0.15s; }
+  .nav-link:hover { color: #4f46e5; }
+  .stat-big { font-feature-settings: 'tnum'; font-variant-numeric: tabular-nums; }
+  .magnitude-bar { height: 4px; border-radius: 9999px; background: #e2e8f0; overflow: hidden; }
+  .magnitude-bar > span { display: block; height: 100%; }
+  .magnitude-bar.pos > span { background: linear-gradient(90deg, #86efac, #15803d); }
+  .magnitude-bar.neg > span { background: linear-gradient(90deg, #fca5a5, #b91c1c); }
+  /* Funds dropdown in top nav */
+  #funds-dropdown[hidden] { display: none; }
+  #funds-dropdown a.is-active { background: #eef2ff; color: #4338ca; font-weight: 600; }
+  /* Scroll-to-top */
+  #scroll-top { opacity: 0; pointer-events: none; transform: translateY(8px); transition: all 0.2s ease; }
+  #scroll-top.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  /* Active nav link highlighting */
+  .nav-link { position: relative; padding: 0.35rem 0.1rem; }
+  .nav-link.is-active { color: #4f46e5; font-weight: 600; }
+  .nav-link.is-active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -8px; height: 2px; background: #4f46e5; border-radius: 2px; }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+<!-- FUNDS DROPDOWN (rendered at body level; positioned via JS to escape nav overflow clipping) -->
+<div id="funds-dropdown" hidden class="fixed z-50 w-64 bg-white border border-slate-200 rounded-lg shadow-lg overflow-hidden">
+  <div class="px-3 py-2 border-b border-slate-100 text-[10px] uppercase font-semibold text-slate-400 tracking-wider flex items-center justify-between">
+    <span>Jump to fund</span>
+    <a href="#funds" class="text-slate-400 hover:text-indigo-600 normal-case tracking-normal font-normal">All funds ↓</a>
+  </div>
+  <ul class="space-y-0.5 text-xs p-2 max-h-[60vh] overflow-y-auto">
+    {% for f in data.funds %}
+    <li><a href="#fund-{{ f.cik }}" data-fund="fund-{{ f.cik }}" class="block px-2 py-1 rounded hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 truncate">{{ f.name }}</a></li>
+    {% endfor %}
+  </ul>
+</div>
+
+<!-- STICKY NAV -->
+<nav class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 md:px-10 py-2 flex items-center gap-4 text-xs md:text-sm overflow-x-auto">
+    <span class="font-bold text-indigo-600 whitespace-nowrap">13F · {{ data.quarter }}</span>
+    <a href="#tldr" data-section="tldr" class="nav-link text-slate-600 whitespace-nowrap">TL;DR</a>
+    <a href="#themes" data-section="themes" class="nav-link text-slate-600 whitespace-nowrap">Themes</a>
+    <a href="#auto-tickers" data-section="auto-tickers" class="nav-link text-slate-600 whitespace-nowrap">Cross-fund tickers</a>
+    <button id="funds-trigger" type="button" data-section="funds" class="nav-link text-slate-600 whitespace-nowrap inline-flex items-center gap-1" aria-haspopup="true" aria-expanded="false">
+      Funds <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="opacity-60"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="max-w-7xl mx-auto p-6 md:p-10">
+
+  <!-- HERO -->
+  <header class="mb-6">
+    <p class="text-sm uppercase tracking-widest text-indigo-600 font-semibold">13F Movement Tracker</p>
+    <h1 class="text-4xl md:text-5xl font-bold mt-1">Tech-fund positioning — {{ data.quarter }}</h1>
+    <p class="text-slate-500 mt-2">
+      Focus: 2Q25 → 1Q26 · {{ data.funds | length }} curated managers · {{ data.watchlist | length }} watchlist tickers · {{ data.auto_tickers | length }} auto-detected · {{ data.themes | length }} cross-fund themes · generated {{ data.generated_at }}
+    </p>
+    <details class="mt-3 inline-block">
+      <summary class="text-xs text-slate-500 hover:text-indigo-600 cursor-pointer select-none">▸ chip legend &amp; consensus rules</summary>
+      <div class="mt-2 bg-white border border-slate-200 rounded-lg p-3 text-xs text-slate-600 max-w-3xl">
+        <div class="font-semibold text-slate-700 mb-1.5">Consensus labels — share of curated funds that moved this quarter</div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          <span><span class="chip chip-buy">consensus_buy</span> ≥70% of movers added</span>
+          <span><span class="chip chip-sell">consensus_sell</span> ≥70% reduced / exited</span>
+          <span><span class="chip chip-mixed">mixed</span> two-way action, no 70% majority</span>
+        </div>
+        <div class="font-semibold text-slate-700 mt-3 mb-1.5">Per-position tags</div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          <span><span class="chip chip-new">new</span> first-quarter initiation</span>
+          <span><span class="chip chip-soldout">exit</span> position fully sold</span>
+          <span><span class="chip chip-watch">watch</span> ticker on the curated watchlist</span>
+          <span><span class="delta-pos font-semibold">+green</span> increase / outperformance</span>
+          <span><span class="delta-neg font-semibold">−red</span> decrease / underperformance</span>
+        </div>
+      </div>
+    </details>
+  </header>
+
+  <!-- TL;DR INTERACTIVE -->
+  <section id="tldr" class="mb-8">
+    <h2 class="text-2xl font-bold mb-3">TL;DR — key signals</h2>
+    {% if narrative.key_signals %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
+      {% for s in narrative.key_signals %}
+      <details class="signal-card bg-white rounded-xl border border-slate-200 p-4 group">
+        <summary class="select-none">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="chip {% if s.tone == 'buy' %}chip-buy{% elif s.tone == 'sell' %}chip-sell{% else %}chip-mixed{% endif %}">{{ s.tone }}</span>
+                {% if s.magnitude %}<span class="text-xs text-slate-400 num">{{ s.magnitude }}</span>{% endif %}
+              </div>
+              <div class="font-semibold text-slate-900 leading-tight">{{ s.headline }}</div>
+            </div>
+            <span class="text-slate-400 group-open:rotate-180 transition-transform text-lg leading-none">⌄</span>
+          </div>
+        </summary>
+        <div class="prose-narr text-sm mt-3 pl-1 border-l-2 border-indigo-100">
+          <div class="pl-3">{% for para in s.detail.split('\n\n') if para.strip() %}<p>{{ para.strip() }}</p>{% endfor %}</div>
+        </div>
+        {% if s.refs %}
+        <div class="mt-3 flex flex-wrap gap-1">
+          {% for ref in s.refs %}
+            <a href="{{ ref.href }}" class="chip {% if ref.kind == 'ticker' %}chip-watch{% elif ref.kind == 'theme' %}chip-mixed{% else %}chip-watch{% endif %} hover:opacity-80">{{ ref.label }}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </details>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if narrative.quarter_themes %}
+    <details class="bg-white rounded-xl border border-slate-200">
+      <summary class="px-4 py-3 select-none flex items-center justify-between text-sm font-semibold text-slate-700 hover:bg-slate-50">
+        <span>Full quarter commentary</span>
+        <span class="text-slate-400 group-open:rotate-180 transition-transform">▾</span>
+      </summary>
+      <div class="px-6 py-5 border-t border-slate-100">
+        <div class="prose-narr">
+          {% for para in narrative.quarter_themes.split('\n\n') if para.strip() %}
+            <p>{{ para.strip() }}</p>
+          {% endfor %}
+        </div>
+      </div>
+    </details>
+    {% endif %}
+  </section>
+
+  <!-- CROSS-FUND THEMES -->
+  {% if data.themes %}
+  <section id="themes" class="mb-10">
+    <h2 class="text-2xl font-bold mb-2">Cross-fund themes</h2>
+    <p class="text-sm text-slate-500 mb-4">Industries where multiple curated funds moved in size this quarter — auto-detected from per-fund position changes.</p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% for th in data.themes %}
+      {% set slug = th.industry | replace(' ','-') | replace(',','') | replace('&','and') | replace('--','-') | lower %}
+      <details id="theme-{{ slug }}" class="bg-white rounded-xl border border-slate-200 overflow-hidden group">
+        <summary class="p-4 select-none hover:bg-slate-50">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex-1">
+              <div class="font-semibold text-slate-900">{{ th.industry }}</div>
+              <div class="flex items-center gap-2 mt-1 text-xs num">
+                <span class="chip {% if th.net_weight_chg > 5 %}chip-buy{% elif th.net_weight_chg < -5 %}chip-sell{% elif th.added_count > th.reduced_count %}chip-buy{% elif th.reduced_count > th.added_count %}chip-sell{% else %}chip-mixed{% endif %}">{{ '%+.1f'|format(th.net_weight_chg) }}pp net</span>
+                <span class="text-slate-500">{{ th.fund_count }} funds</span>
+                <span class="text-slate-400">·</span>
+                <span class="delta-pos">+{{ th.added_count }}</span>
+                <span class="text-slate-400">/</span>
+                <span class="delta-neg">-{{ th.reduced_count }}</span>
+                {% if th.new_count %}<span class="text-slate-400">·</span><span class="chip chip-new">{{ th.new_count }} new</span>{% endif %}
+                {% if th.exit_count %}<span class="chip chip-soldout">{{ th.exit_count }} exit</span>{% endif %}
+              </div>
+              <div class="mt-2 magnitude-bar {% if th.net_weight_chg >= 0 %}pos{% else %}neg{% endif %}">
+                <span style="width: {{ [(th.total_abs_weight / 80 * 100)|round(0), 100]|min }}%"></span>
+              </div>
+              <div class="mt-2 flex flex-wrap gap-1">
+                {% for t in th.tickers[:8] %}
+                <a href="#auto-{{ t.symbol }}" class="chip {% if t.consensus_label == 'consensus_buy' %}chip-buy{% elif t.consensus_label == 'consensus_sell' %}chip-sell{% else %}chip-mixed{% endif %} hover:opacity-80">{{ t.symbol }}</a>
+                {% endfor %}
+              </div>
+            </div>
+            <span class="text-slate-400 group-open:rotate-180 transition-transform text-lg leading-none">⌄</span>
+          </div>
+        </summary>
+        {% if narrative.theme_takes and narrative.theme_takes.get(th.industry) %}
+        <div class="px-4 py-3 border-t border-slate-100">
+          <div class="narr-block py-3 pr-3 rounded">
+            <div class="label">Take</div>
+            <div class="prose-narr text-sm">{% for para in narrative.theme_takes[th.industry].split('\n\n') if para.strip() %}<p>{{ para.strip() }}</p>{% endfor %}</div>
+          </div>
+        </div>
+        {% endif %}
+        <table class="w-full text-xs num border-t border-slate-100">
+          <thead><tr class="text-slate-400">
+            <th class="text-left px-4 py-1.5">Ticker</th>
+            <th class="text-left px-2 py-1.5">Industry signal</th>
+            <th class="text-right px-2 py-1.5">Net Δw</th>
+            <th class="text-right px-2 py-1.5">Funds</th>
+          </tr></thead>
+          <tbody>
+            {% for t in th.tickers %}
+            <tr class="border-t border-slate-50">
+              <td class="px-4 py-1.5"><a href="#auto-{{ t.symbol }}" class="font-semibold hover:text-indigo-600">{{ t.symbol }}</a> {% if t.in_watchlist %}<span class="chip chip-watch text-[10px]">watch</span>{% endif %}</td>
+              <td class="px-2 py-1.5"><span class="chip {% if t.consensus_label == 'consensus_buy' %}chip-buy{% elif t.consensus_label == 'consensus_sell' %}chip-sell{% else %}chip-mixed{% endif %}">{{ t.consensus_label }}</span></td>
+              <td class="text-right px-2 py-1.5 {% if t.net_weight_chg > 0 %}delta-pos{% elif t.net_weight_chg < 0 %}delta-neg{% else %}delta-zero{% endif %}">{{ '%+.2f'|format(t.net_weight_chg) }}pp</td>
+              <td class="text-right px-2 py-1.5">+{{ t.added_count }} / -{{ t.reduced_count }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </details>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- AUTO-DETECTED TICKERS (grouped by industry) -->
+  {% if data.auto_groups %}
+  <section id="auto-tickers" class="mb-10">
+    <h2 class="text-2xl font-bold mb-2">Cross-fund tickers</h2>
+    <p class="text-sm text-slate-500 mb-6">Tickers where 2+ curated funds took meaningful action this quarter — grouped by industry and filtered to tech sectors via <code class="text-xs bg-slate-100 px-1 rounded">config/tech_sectors.yaml</code>. Watchlist names are flagged with a <span class="chip chip-watch align-middle">watch</span> chip.</p>
+    <div class="space-y-8">
+      {% for g in data.auto_groups %}
+      <div>
+        <div class="flex items-baseline gap-3 mb-3 pb-2 border-b border-slate-200">
+          <h3 class="text-lg font-bold text-slate-800">{{ g.industry }}</h3>
+          <span class="text-xs num text-slate-500">{{ g.tickers | length }} ticker{{ 's' if g.tickers|length != 1 else '' }}</span>
+          <span class="text-xs num {% if g.net_weight_chg > 0 %}delta-pos{% elif g.net_weight_chg < 0 %}delta-neg{% else %}delta-zero{% endif %}">net Δw {{ '%+.2f'|format(g.net_weight_chg) }}pp</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {% for t in g.tickers %}
+          <details id="auto-{{ t.symbol }}" class="signal-card bg-white rounded-xl border border-slate-200 group overflow-hidden">
+            <summary class="p-4 select-none hover:bg-slate-50">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-lg">{{ t.symbol }}</span>
+                    <span class="chip {% if t.consensus_label=='consensus_buy' %}chip-buy{% elif t.consensus_label=='consensus_sell' %}chip-sell{% else %}chip-mixed{% endif %}">{{ t.consensus_label }}</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5 truncate">{{ t.name }}</div>
+                  <div class="flex items-center flex-wrap gap-x-2 gap-y-1 mt-2 text-xs num">
+                    <span class="text-slate-600">{{ t.fund_count }} funds</span>
+                    <span class="text-slate-400">·</span>
+                    <span class="delta-pos">+{{ t.added_count }}</span>
+                    <span class="text-slate-400">/</span>
+                    <span class="delta-neg">-{{ t.reduced_count }}</span>
+                    {% if t.new_count %}<span class="chip chip-new">{{ t.new_count }} new</span>{% endif %}
+                    {% if t.exit_count %}<span class="chip chip-soldout">{{ t.exit_count }} exit</span>{% endif %}
+                  </div>
+                  <div class="mt-2 text-xs num {% if t.net_weight_chg > 0 %}delta-pos{% elif t.net_weight_chg < 0 %}delta-neg{% else %}delta-zero{% endif %}">net Δw {{ '%+.2f'|format(t.net_weight_chg) }}pp</div>
+                </div>
+                <span class="text-slate-400 group-open:rotate-180 transition-transform text-lg leading-none">⌄</span>
+              </div>
+            </summary>
+            {% set take_text = (narrative.auto_ticker_takes or {}).get(t.symbol) or (narrative.ticker_takes or {}).get(t.symbol) %}
+            {% if take_text %}
+            <div class="px-4 py-3 border-t border-slate-100">
+              <div class="narr-block py-3 pr-3 rounded">
+                <div class="label">Take</div>
+                <div class="prose-narr text-sm">{% for para in take_text.split('\n\n') if para.strip() %}<p>{{ para.strip() }}</p>{% endfor %}</div>
+              </div>
+            </div>
+            {% endif %}
+            <table class="w-full text-xs num border-t border-slate-100">
+              <thead><tr class="text-slate-400">
+                <th class="text-left px-4 py-1.5">Fund</th>
+                <th class="text-right px-2 py-1.5">Weight</th>
+                <th class="text-right px-2 py-1.5">Δ Weight</th>
+                <th class="text-right px-2 py-1.5">Δ Shares</th>
+                <th class="text-left px-2 py-1.5">Tag</th>
+              </tr></thead>
+              <tbody>
+                {% for f in t.funds %}
+                <tr class="border-t border-slate-50">
+                  <td class="px-4 py-1.5"><a href="#fund-{{ f.fund_cik }}" class="hover:text-indigo-600">{{ f.fund_name }}</a></td>
+                  <td class="text-right px-2 py-1.5">{{ '%.2f'|format(f.weight) if f.weight is not none else '—' }}%</td>
+                  <td class="text-right px-2 py-1.5 {% if (f.weight_chg or 0) > 0 %}delta-pos{% elif (f.weight_chg or 0) < 0 %}delta-neg{% else %}delta-zero{% endif %}">{{ '%+.2f'|format(f.weight_chg) if f.weight_chg is not none else '—' }}pp</td>
+                  <td class="text-right px-2 py-1.5 {% if (f.shares_chg or 0) > 0 %}delta-pos{% elif (f.shares_chg or 0) < 0 %}delta-neg{% else %}delta-zero{% endif %}">{{ '{:+,}'.format(f.shares_chg) if f.shares_chg is not none else '—' }}</td>
+                  <td class="px-2 py-1.5">{% if f.is_new %}<span class="chip chip-new">new</span>{% endif %}{% if f.is_sold_out %}<span class="chip chip-soldout">exit</span>{% endif %}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </details>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- PER-FUND CARDS -->
+  <section id="funds" class="mb-10">
+    <div class="flex items-baseline justify-between mb-4">
+      <h2 class="text-2xl font-bold">Funds</h2>
+      <span class="text-xs text-slate-400">{{ data.funds | length }} managers · use the Funds dropdown in the top nav to jump</span>
+    </div>
+    <div class="space-y-6">
+      {% for f in data.funds %}
+      <article id="fund-{{ f.cik }}" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-6 border-b border-slate-100">
+          <div class="flex flex-wrap items-baseline justify-between gap-4">
+            <div>
+              <h3 class="text-2xl font-bold">{{ f.name }}</h3>
+              <p class="text-xs text-slate-500 font-mono mt-1">CIK {{ f.cik }}</p>
+            </div>
+            <div class="text-right num">
+              <div class="text-2xl font-semibold">${{ '{:,.1f}'.format(f.aum/1e9) }}B</div>
+              <div class="text-sm {% if f.qoq_aum_pct > 0 %}delta-pos{% elif f.qoq_aum_pct < 0 %}delta-neg{% else %}delta-zero{% endif %}">{{ '%+.1f'|format(f.qoq_aum_pct) }}% QoQ AUM</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mt-4 text-sm">
+            <div><div class="text-slate-500 text-xs">Portfolio size</div><div class="num font-semibold">{{ f.portfolio_size }} <span class="text-xs text-slate-400">(was {{ f.prev_portfolio_size }})</span></div></div>
+            <div><div class="text-slate-500 text-xs">Added / Removed</div><div class="num font-semibold">{{ f.securities_added or '?' }} / {{ f.securities_removed or '?' }}</div></div>
+            <div><div class="text-slate-500 text-xs">Turnover</div><div class="num font-semibold">{{ '%.2f'|format(f.turnover) if f.turnover is not none else '—' }}</div></div>
+            <div><div class="text-slate-500 text-xs">Perf vs SP500 (Q)</div><div class="num font-semibold {% if (f.performance_vs_sp500_pct or 0) > 0 %}delta-pos{% elif (f.performance_vs_sp500_pct or 0) < 0 %}delta-neg{% endif %}">{{ '%+.2f'|format(f.performance_vs_sp500_pct) if f.performance_vs_sp500_pct is not none else '—' }}%</div></div>
+            <div><div class="text-slate-500 text-xs">Perf vs SP500 (1y)</div><div class="num font-semibold {% if (f.performance_1y_vs_sp500_pct or 0) > 0 %}delta-pos{% elif (f.performance_1y_vs_sp500_pct or 0) < 0 %}delta-neg{% endif %}">{{ '%+.2f'|format(f.performance_1y_vs_sp500_pct) if f.performance_1y_vs_sp500_pct is not none else '—' }}%</div></div>
+          </div>
+        </div>
+
+        {% if f.perf_trail %}
+        <div class="px-6 py-3 border-b border-slate-100 overflow-x-auto">
+          <table class="w-full text-xs num">
+            <thead><tr class="text-slate-400">
+              <th class="text-left pr-2">Trailing</th>
+              {% for q in f.perf_trail %}<th class="text-right px-2">{{ q.quarter_label }}</th>{% endfor %}
+            </tr></thead>
+            <tbody>
+              <tr class="border-t border-slate-100"><td class="text-slate-500 pr-2">AUM</td>{% for q in f.perf_trail %}<td class="text-right px-2">{{ '${:,.1f}B'.format(q.aum/1e9) if q.aum else '—' }}</td>{% endfor %}</tr>
+              <tr><td class="text-slate-500 pr-2">QoQ AUM</td>{% for q in f.perf_trail %}<td class="text-right px-2 {% if (q.aum_qoq_pct or 0) > 0 %}delta-pos{% elif (q.aum_qoq_pct or 0) < 0 %}delta-neg{% endif %}">{{ '%+.1f%%'|format(q.aum_qoq_pct) if q.aum_qoq_pct is not none else '—' }}</td>{% endfor %}</tr>
+              <tr><td class="text-slate-500 pr-2">Added / Removed</td>{% for q in f.perf_trail %}<td class="text-right px-2">{{ q.securities_added or 0 }} / {{ q.securities_removed or 0 }}</td>{% endfor %}</tr>
+              <tr><td class="text-slate-500 pr-2">Turnover</td>{% for q in f.perf_trail %}<td class="text-right px-2">{{ '%.2f'|format(q.turnover) if q.turnover is not none else '—' }}</td>{% endfor %}</tr>
+              <tr><td class="text-slate-500 pr-2">Perf vs SP500</td>{% for q in f.perf_trail %}<td class="text-right px-2 {% if (q.perf_vs_sp500_pct or 0) > 0 %}delta-pos{% elif (q.perf_vs_sp500_pct or 0) < 0 %}delta-neg{% endif %}">{{ '%+.2f%%'|format(q.perf_vs_sp500_pct) if q.perf_vs_sp500_pct is not none else '—' }}</td>{% endfor %}</tr>
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+
+        {% if narrative.fund_takes and narrative.fund_takes.get(f.cik) %}
+        <div class="px-6 py-4 border-b border-slate-100">
+          <div class="narr-block py-3 pr-3 rounded">
+            <div class="label">Take</div>
+            <div class="prose-narr">{% for para in narrative.fund_takes[f.cik].split('\n\n') if para.strip() %}<p>{{ para.strip() }}</p>{% endfor %}</div>
+          </div>
+        </div>
+        {% endif %}
+
+        <details open class="bg-white">
+          <summary class="px-6 py-3 select-none text-xs uppercase font-semibold text-slate-500 hover:bg-slate-50 flex items-center justify-between border-b border-slate-100">
+            <span>Holdings & moves</span>
+            <span class="group-open:rotate-180 transition-transform text-slate-400">▾</span>
+          </summary>
+          <div class="p-6 grid md:grid-cols-2 gap-6">
+            <!-- Top holdings -->
+            <div>
+              <h4 class="text-sm font-semibold uppercase text-slate-500 mb-2">Top holdings</h4>
+              <table class="w-full text-sm">
+                <thead><tr class="text-xs text-slate-400 border-b">
+                  <th class="text-left py-1">Symbol</th>
+                  <th class="text-right py-1">Weight</th>
+                  <th class="text-right py-1">Δ Weight</th>
+                  <th class="text-right py-1">Δ Shares</th>
+                </tr></thead>
+                <tbody>
+                  {% for h in f.top_holdings %}
+                  <tr class="border-b border-slate-50">
+                    <td class="py-1.5 font-semibold">{{ h.symbol }}{% if h.put_call == 'Put' %} <span class="chip chip-sell">put</span>{% elif h.put_call == 'Call' %} <span class="chip chip-buy">call</span>{% endif %}</td>
+                    <td class="text-right num py-1.5">{{ '%.2f'|format(h.weight) }}%</td>
+                    <td class="text-right num py-1.5 {% if h.weight_chg > 0 %}delta-pos{% elif h.weight_chg < 0 %}delta-neg{% else %}delta-zero{% endif %}">{{ '%+.2f'|format(h.weight_chg) }}pp</td>
+                    <td class="text-right num py-1.5 {% if h.shares_chg > 0 %}delta-pos{% elif h.shares_chg < 0 %}delta-neg{% else %}delta-zero{% endif %}">{{ '{:+,}'.format(h.shares_chg) }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Biggest buys / sells -->
+            <div>
+              <h4 class="text-sm font-semibold uppercase text-slate-500 mb-2">Biggest moves (by weight Δ)</h4>
+              <table class="w-full text-sm">
+                <thead><tr class="text-xs text-slate-400 border-b">
+                  <th class="text-left py-1"></th>
+                  <th class="text-left py-1">Symbol</th>
+                  <th class="text-right py-1">Δ Weight</th>
+                  <th class="text-right py-1">Δ Shares</th>
+                </tr></thead>
+                <tbody>
+                  {% for h in f.biggest_buys %}
+                  <tr class="border-b border-slate-50">
+                    <td class="py-1.5"><span class="chip chip-buy">buy</span></td>
+                    <td class="py-1.5 font-semibold">{{ h.symbol }}{% if h.is_new %} <span class="chip chip-new">new</span>{% endif %}</td>
+                    <td class="text-right num py-1.5 delta-pos">{{ '%+.2f'|format(h.weight_chg) }}pp</td>
+                    <td class="text-right num py-1.5">{{ '{:+,}'.format(h.shares_chg) }}</td>
+                  </tr>
+                  {% endfor %}
+                  {% for h in f.biggest_sells %}
+                  <tr class="border-b border-slate-50">
+                    <td class="py-1.5"><span class="chip chip-sell">sell</span></td>
+                    <td class="py-1.5 font-semibold">{{ h.symbol }}</td>
+                    <td class="text-right num py-1.5 delta-neg">{{ '%+.2f'|format(h.weight_chg) }}pp</td>
+                    <td class="text-right num py-1.5">{{ '{:+,}'.format(h.shares_chg) }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {% if f.new_positions or f.sold_out %}
+          <div class="px-6 pb-6 grid md:grid-cols-2 gap-6">
+            {% if f.new_positions %}
+            <div>
+              <h4 class="text-sm font-semibold uppercase text-slate-500 mb-2">New positions</h4>
+              <ul class="text-sm space-y-1">
+                {% for h in f.new_positions %}
+                <li class="flex items-center justify-between border-b border-slate-50 py-1">
+                  <span><span class="font-semibold">{{ h.symbol }}</span> <span class="text-slate-400">{{ h.name }}</span></span>
+                  <span class="num text-slate-700">{{ '%.2f'|format(h.weight) }}%</span>
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+            {% endif %}
+            {% if f.sold_out %}
+            <div>
+              <h4 class="text-sm font-semibold uppercase text-slate-500 mb-2">Sold out</h4>
+              <ul class="text-sm space-y-1">
+                {% for h in f.sold_out %}
+                <li class="flex items-center justify-between border-b border-slate-50 py-1">
+                  <span><span class="font-semibold">{{ h.symbol }}</span> <span class="text-slate-400">{{ h.name }}</span></span>
+                  <span class="num text-slate-500 text-xs">was {{ '%.2f'|format(h.prev_weight) }}%</span>
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+            {% endif %}
+          </div>
+          {% endif %}
+
+          {% if f.sector_shifts %}
+          <details class="px-6 pb-6">
+            <summary class="text-sm font-semibold uppercase text-slate-500 mb-2 select-none">Sector shifts ▾</summary>
+            <div class="mt-3" style="height: 240px;">
+              <canvas id="sector-{{ f.cik }}"></canvas>
+            </div>
+          </details>
+          {% endif %}
+        </details>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Scroll to top -->
+  <button id="scroll-top" class="fixed bottom-6 right-6 z-40 bg-indigo-600 text-white rounded-full w-11 h-11 shadow-lg flex items-center justify-center hover:bg-indigo-700" aria-label="Back to top" title="Back to top">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+  </button>
+
+  <footer class="text-xs text-slate-400 text-center py-8">
+    Data source: Financial Modeling Prep (institutional-ownership endpoints). Narrative drafted by Claude Code from pre-aggregated JSON. Spot-check against SEC EDGAR filings linked from each FMP record.
+  </footer>
+</div>
+
+<script>
+const sectorPalette = { pos: '#15803d', neg: '#b91c1c' };
+{% for f in data.funds %}
+{% if f.sector_shifts %}
+(function() {
+  const canvas = document.getElementById('sector-{{ f.cik }}');
+  if (!canvas) return;
+  const shifts = {{ f.sector_shifts | tojson }};
+  const labels = shifts.map(s => s.industry || '?');
+  const values = shifts.map(s => s.weight_chg || 0);
+  new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Δ weight (pp)',
+        data: values,
+        backgroundColor: values.map(v => v >= 0 ? sectorPalette.pos : sectorPalette.neg),
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.parsed.x.toFixed(2) + ' pp' } } },
+      scales: { x: { grid: { color: '#e2e8f0' } }, y: { ticks: { font: { size: 10 } } } }
+    }
+  });
+})();
+{% endif %}
+{% endfor %}
+
+// Expand details when navigated to via anchor
+document.addEventListener('DOMContentLoaded', () => {
+  const expandTarget = () => {
+    const hash = window.location.hash;
+    if (!hash) return;
+    const el = document.querySelector(hash);
+    if (el && el.tagName === 'DETAILS') el.open = true;
+  };
+  expandTarget();
+  window.addEventListener('hashchange', expandTarget);
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', () => setTimeout(expandTarget, 50));
+  });
+
+  // Active section highlighting in top nav
+  const navLinks = document.querySelectorAll('.nav-link[data-section]');
+  const sectionLinkMap = new Map();
+  navLinks.forEach(l => sectionLinkMap.set(l.dataset.section, l));
+  const sections = Array.from(sectionLinkMap.keys()).map(id => document.getElementById(id)).filter(Boolean);
+  if (sections.length) {
+    const visible = new Set();
+    const updateActive = () => {
+      // Pick the topmost visible section
+      let best = null, bestTop = Infinity;
+      visible.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const top = el.getBoundingClientRect().top;
+        if (top < bestTop) { bestTop = top; best = id; }
+      });
+      navLinks.forEach(l => l.classList.toggle('is-active', l.dataset.section === best));
+    };
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) visible.add(e.target.id);
+        else visible.delete(e.target.id);
+      });
+      updateActive();
+    }, { rootMargin: '-80px 0px -55% 0px', threshold: 0 });
+    sections.forEach(s => obs.observe(s));
+  }
+
+  // Scroll-to-top button
+  const scrollBtn = document.getElementById('scroll-top');
+  if (scrollBtn) {
+    const onScroll = () => {
+      if (window.scrollY > 600) scrollBtn.classList.add('visible');
+      else scrollBtn.classList.remove('visible');
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    scrollBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  }
+
+  // Funds dropdown in top nav (rendered at body level, positioned via fixed coords)
+  const fundsTrigger = document.getElementById('funds-trigger');
+  const fundsDropdown = document.getElementById('funds-dropdown');
+  if (fundsTrigger && fundsDropdown) {
+    const positionDropdown = () => {
+      const r = fundsTrigger.getBoundingClientRect();
+      const dropWidth = fundsDropdown.offsetWidth || 256;
+      const left = Math.min(Math.max(8, r.left), window.innerWidth - dropWidth - 8);
+      fundsDropdown.style.top = (r.bottom + 6) + 'px';
+      fundsDropdown.style.left = left + 'px';
+    };
+    const setOpen = (open) => {
+      if (open) { fundsDropdown.hidden = false; positionDropdown(); }
+      else { fundsDropdown.hidden = true; }
+      fundsTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    fundsTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(fundsDropdown.hidden);
+    });
+    fundsDropdown.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('click', (e) => {
+      if (!fundsDropdown.contains(e.target) && e.target !== fundsTrigger) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+    window.addEventListener('resize', () => { if (!fundsDropdown.hidden) positionDropdown(); });
+    window.addEventListener('scroll', () => { if (!fundsDropdown.hidden) positionDropdown(); }, { passive: true });
+
+    const fundLinks = fundsDropdown.querySelectorAll('a[data-fund]');
+    const fundEls = Array.from(fundLinks).map(a => document.getElementById(a.dataset.fund)).filter(Boolean);
+    if (fundEls.length) {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            fundLinks.forEach(a => a.classList.toggle('is-active', a.dataset.fund === entry.target.id));
+          }
+        });
+      }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+      fundEls.forEach(el => observer.observe(el));
+    }
+  }
+});
+</script>
+</body>
+</html>

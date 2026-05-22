@@ -1,0 +1,275 @@
+{
+  "quarter_themes": "1Q26 is the quarter the tech-tilted hedge-fund book rotated — not out of tech, but inside it. The dominant cross-fund trade is a wholesale move from application-layer software into semi-capital-equipment and the foundry stack. Coatue's sector breakdown shifts +5.83pp into semis and −8.21pp out of pre-packaged software; Tiger Global goes +10.21pp / −11.17pp on the same axis; Whale Rock initiated AEIS, MKSI, LRCX, TSEM, VIAV, WDC in a single quarter (its entire top-cohort of new buys is semi-cap-eq); Light Street's sector shifts read +12.01pp semis / −10.60pp software; Altimeter is +13.18pp into semis. The fund-level evidence converges on a single thesis: the AI-infrastructure trade has migrated one level deeper in the stack — out of model-layer software and into the equipment that builds the chips.\n\nThe second theme is AUM compression at the growth/AI cohort after the 2Q25 outperformance trade unwound. Across the 4-quarter window, Coatue's reported portfolio market value moved $35.9B → $40.8B → $40.0B → $29.1B (−27.3% in 1Q26 alone per FMP's holder-performance-summary). Tiger Global ran $34.1B → $32.4B → $29.7B → $22.8B (−23.1% in 1Q26). Altimeter $6.9B → $7.6B → $6.7B → $5.7B. Dragoneer $4.9B → $4.5B → $4.6B → $3.0B (−34.5%). The vs-SP500 trajectory tells the same story: Coatue went from +27.13% (2Q25) to −1.49% (1Q26); Altimeter +25.33% to −5.08%; Tiger Global +12.54% to −9.13%. The 2Q25 lead is gone and several names are now running negative on the year.\n\nThe third theme is dispersion at the very top of the conviction stack. NVDA is consensus_buy across the curated universe (3 added, 1 reduced), but the additions are concentrated in funds doubling down to extremes — Altimeter at 28.57% of book (+5.89pp), Dragoneer at 21.66% (+10.89pp), Tiger at 9.17% (+2.26pp). The single reducer is Coatue (−2.87M shares, −0.49pp), and Coatue's rotation pattern across its top buys suggests it isn't a bearish call on NVDA so much as a thesis migration to TSM (+654K shares, now 10.80% of book) and the equipment stack. MSFT is the cleanest opposite signal — consensus_sell with zero adds and four trims (Tiger −4.87pp, Coatue −3.10pp, Viking −1.74pp, Altimeter −1.59pp; Lone Pine sold out). Nobody in this universe initiated MSFT.\n\nFourth, Berkshire's quarter is one of its most active in years — and the bias is unmistakably toward tech. The fund initiated GOOGL at +3.89pp (+36.4M shares) and DAL at +1.01pp (+39.8M shares, new), the latter being a re-entry into a name Buffett exited at COVID. AAPL share count is unchanged but its weight slipped −0.61pp on price; the firm sold out of AMZN entirely. Turnover printed 0.66 vs 0.05–0.17 in the prior three quarters, and the 3-added / 16-removed cadence is the loudest move in years. The vs-SP500 reading flipped from −10.23% (2Q25) to +3.81% (1Q26) — the GOOGL bet is the most visible signal of why.",
+  "fund_takes": {
+    "0001135730": "Coatue's 1Q26 is a thesis pivot, not a defense. The portfolio's top five holdings are now TSM (10.80%), GEV (7.73%), LRCX (7.38%), AMAT (6.17%), and AVGO (5.86%) — five names that did not all sit in the same position last quarter, with new initiations in EQIX, ASML, V, QCOM, MU and complete exits from SNOW, ADBE, AMD, ARM and MRVL. The largest share-count reductions are in DASH (−3.8M), TSLA (−1.6M), and RDDT (−2.8M, which they had only freshly bought a quarter prior). The pattern is a deliberate de-risking of momentum-software and a redeployment into semi-cap-eq and the foundry — Coatue is no longer playing AI through application names.",
+    "0001167483": "Tiger Global ran the same playbook as Coatue but kept its mega-cap platforms intact (GOOGL still 13.38%, AMZN 9.12%, META 7.73%). The conviction adds are TSM (+4.42pp, +1.84M shares), NVDA (+2.26pp, +1M shares), and AMAT (+1.71pp, +762K shares) — explicit semi-cap-eq exposure on top of an already-loaded platform book. The signature move is selling MSFT (−4.87pp, −2.98M shares) into the rotation, with TTWO (−3.30pp), RDDT (−1.50pp), APO and APP also trimmed. The 1Q26 AUM print of $22.8B is the lowest in the 4-quarter window and underperformance against the SP500 has compounded to −9.13% — Tiger is shrinking and concentrating simultaneously.",
+    "0001387322": "Whale Rock's quarter is the cleanest single-thesis statement in the universe: every one of the biggest new positions is semi-cap or storage — AEIS (+4.26pp), MKSI (+3.88pp), LRCX (+2.64pp), TSEM (+2.42pp), VIAV (+1.49pp), WDC (+1.44pp). The 8.47pp sector shift into Computer Storage Devices and the 3.88pp shift into Industrial Instruments confirm it. The biggest sells are APP (−3.39pp), MDB (−2.51pp), CVNA (−2.21pp), RBLX (−1.67pp) and AVGO (−1.62pp) — momentum software and consumer-cyclical. Whale Rock is the most surgically positioned of the cohort, and its +4.57% vs-SP500 in 1Q26 says the rotation is already paying.",
+    "0001061165": "Lone Pine reads as the most reluctant rotator. The book added 10 names and removed 7, but the new positions are largely outside tech — TER (semi-cap, +4.43pp), GLW (+4.03pp), MTZ (+3.93pp, industrials), USFD and PFGC (food distribution), MCK (healthcare distribution). The biggest sells are KKR (−4.55pp), VMC (−3.22pp), TSM (−3.07pp — bucking the cohort), and APH (−2.56pp). Where the rest of the universe is leaning into semi-cap-eq, Lone Pine is taking the trade off in TSM and rotating into industrials and defensives. They printed almost flat against the SP500 in 1Q26 (−0.27%) — the lowest dispersion of any active fund here.",
+    "0001569049": "Light Street's small book makes every move readable. TSM remains the top position at 14.40%, with NVDA, AVGO and AMD all in the top five — the AI infrastructure stack remains intact. The most informative move is the entry of CPNG (+3.72pp, new), IOT (+2.28pp, new) and the sold-outs in AAPL, CEG, TEAM, RDDT, NFLX, CFLT. The exit from AAPL is unusual for this style of book and worth flagging; the +12.01pp sector shift into semis vs −10.60pp out of software puts them squarely in the rotation cohort. 1Q26 vs-SP500 of −5.60% is the cost of holding through the quarter.",
+    "0001541617": "Altimeter ran the most concentrated book of any active fund in the universe, with NVDA at 28.57% of the portfolio after a +5.89pp add (+1.24M shares). META is 19.61%, UBER 10.06%, TSM 8.10%. The only new initiation is ARM (+4.55pp), which deepens the semi-conviction further; ARM, NVDA, TSM, MSFT together account for more than 50% of the book. The sold-out names — Z, GOOGL, MELI, BE, SHOP, CFLT — cull what's left of the broader software stack. Altimeter is no longer running a diversified growth book; it is running a four-stock AI conviction trade with a couple of sleeves attached.",
+    "0001697748": "ARK's quarter is shaped by mandate constraints rather than rotation logic — the firm removed 29 names and added 13, but most of the new positions are sub-1% weightings. The notable additions are AVGO (+0.98pp, new), CRWV (+0.61pp), CRCL (+1.17pp), and AMD (+0.63pp, an add to an existing top holding). The sells are momentum/consumer — ROKU (−1.42pp, −2.06M shares), DKNG (−0.81pp, −3.19M), ABNB (−0.72pp), COIN (−0.59pp), META (−0.62pp). ARK's 1Q26 vs-SP500 of −5.59% continues a difficult run, but the AVGO initiation and AMD add show the same semis tilt as the rest of the universe.",
+    "0001747057": "D1 Capital was one of only two funds in the curated universe to grow AUM in 1Q26 ($10.7B → $11.2B, +4.96% QoQ), and the new positions are revealing: NU (+3.31pp), TMO (+3.17pp), SGI (+3.08pp), CPNG (+1.95pp), DASH (+1.92pp), CVNA (+1.87pp), GOOGL (+1.20pp, new), TSM (+0.99pp, new). The book is the most diversified in the cohort — a mix of consumer fintech, healthcare instruments, and a late entry into the semis trade. Selling CART (−1.96pp without trimming shares), CLH, APP, RDDT and exiting BAC, SNPS, ANET clears the deck for the new mix. Underperformance against the SP500 of −2.85% is modest given the rebalance.",
+    "0001103804": "Viking Global is the universe's longest reach in 1Q26 — initiating AAPL (+2.55pp, +3.59M shares, new), FDX (+1.93pp, new), META (+1.70pp, +1.06M shares, new), and ATI (+1.36pp, new) at the top end while selling out of DKNG, RIOT, AMD, LOW, BSX, DLR and others. The biggest weight reductions are PNC (−2.27pp, −4.26M shares), MSFT (−1.74pp), AMZN (−1.22pp) and COF (−1.08pp), pointing to a rotation out of banks-and-mega-cap-cloud into a more balanced industrials-plus-platforms book. The new AAPL position is the noteworthy departure from Viking's usual posture — they have not historically held AAPL in size.",
+    "0001029160": "Soros Fund Management runs the broadest book in the universe (263 positions) with the highest turnover (0.79), so individual moves are harder to read as thesis statements. The standout shifts are large additions to SPY (+7.29pp, +1.04M shares) and AMZN (+3.64pp, +1.65M shares), with XLE (+1.44pp) and a new LIN (+1.41pp) position adding to the energy/materials tilt. The biggest weight reductions — XOP (−2.43pp), CRWV (−1.05pp), SMH (−0.94pp) — point to taking profits in energy services and the semis ETF basket. 1Q26 vs-SP500 of +4.35% is the best reading in the cohort outside Berkshire and Whale Rock; the wide breadth is working for them this quarter.",
+    "0001602189": "Dragoneer's 1Q26 is the most aggressive single-quarter concentration in the universe. The book shrank to 17 names from 27, with a single new position — META at 13.59% of the portfolio (+712K shares). The conviction adds are NVDA (+10.89pp to 21.66%, +1.08M shares), CPNG (+6.42pp to 17.52%, +6.28M shares), CVNA (+4.11pp to 13.12%) — the top five positions now make up 77% of the book. The sold-outs (JAMF, NAVN, MDLN, MELI, FIG, EXE, DUOL, PDD) clear a lot of small-cap exposure. AUM dropped −34.5% QoQ to $3.0B and 3y vs-SP500 sits at −27.44% — Dragoneer is making a do-or-die bet on META + NVDA + CPNG.",
+    "0001067983": "Berkshire's quarter is the loudest break from its multi-year pattern. Turnover printed 0.66 (vs 0.05–0.17 over the prior three quarters), three names were added and sixteen removed, and the headline moves are GOOGL (+3.89pp, +36.4M shares — now 5.93% of book) and a new DAL position (+1.01pp, +39.8M shares). AAPL share count is unchanged but its weight slipped on price (−0.61pp); BAC continued the multi-quarter trim (−3.67M shares); CVX shed 45.8M shares; STZ shed 12.4M; the firm sold out of AMZN entirely. The 4-quarter vs-SP500 reading goes from −10.23% in 2Q25 to +3.81% in 1Q26 — the GOOGL initiation aligns with the inflection. This reads less like Buffett and more like Greg Abel's hand becoming visible.",
+    "0000102909": "Vanguard's 1Q26 13F is not yet indexed by Financial Modeling Prep, so the report excludes them from the per-fund view this quarter. They remain in the curated config for future runs once filings are processed; their 4Q25 portfolio of 4,329 positions sets the comparison baseline."
+  },
+  "ticker_takes": {
+    "NVDA": "NVDA is consensus_buy in the curated universe (3 added, 1 reduced), but the breadth signal is misleading — the buying is concentrated in funds taking the position to extremes. Altimeter sits at 28.57% of book (+5.89pp, +1.24M shares), Dragoneer at 21.66% (+10.89pp, +1.08M shares), Tiger Global at 9.17% (+2.26pp, +1M shares). The lone reducer is Coatue (−2.87M shares, −0.49pp), and Coatue's offsetting moves into TSM, LRCX and AMAT suggest a thesis migration rather than a sell signal on NVDA itself. Aggregate 13F holders fell by 151 QoQ even as the active conviction stack doubled down — the trade is concentrating at the top.",
+    "MSFT": "MSFT is the cleanest consensus_sell in the watchlist: zero curated funds added, four reduced. Tiger Global (−4.87pp, −2.98M shares) and Coatue (−3.10pp, −2.69M shares) led the trim, with Viking (−1.74pp) and Altimeter (−1.59pp) in line; Lone Pine sold out entirely. 13F holders fell by 210 QoQ. No one in this universe initiated. For a name that has been a default-long for two cycles, this is the most coordinated unwind on the board.",
+    "GOOGL": "GOOGL is split among the curated universe (2 added, 2 reduced), but the additions are not equivalent. Berkshire's new +3.89pp / +36.4M share position is the largest single-fund move in the watchlist, and Whale Rock added another +1.51pp. Tiger held weight steady at 13.38% (no share change), and the trims came from Coatue (−1.09pp, −2.53M shares) and a small Viking reduction. Aggregate 13F holders dropped 200. The Berkshire entry is the headline — when Buffett's office initiates a tech name at this size, the signal travels.",
+    "AMZN": "AMZN registers as consensus_sell across the curated universe (2 added, 6 reduced), an interesting counter to the name's fundamental run. The trims span Coatue, Altimeter, Soros, Whale Rock, Viking and Dragoneer (which sold out entirely). Only D1 and ARK added in modest size. Berkshire also exited AMZN this quarter. This is the most counterintuitive consensus print in the watchlist — the active book is taking AMZN exposure down even as breadth and aggregate ownership figures look fine.",
+    "META": "META is the cleanest consensus_buy in the watchlist (5 added, 1 reduced), with Dragoneer's brand-new +13.59pp position the most aggressive single-fund initiation. Viking initiated at +1.70pp (+1.06M shares), Tiger added (+1.62pp, +336K shares), Altimeter added (+1.32pp) on top of its already-19.61% position, and Whale Rock trimmed weight slightly while adding shares. The trade has fully de-controversialized — there is no active fund in this universe still expressing caution on META.",
+    "AAPL": "AAPL is technically consensus_buy (1 added, 0 reduced among curated funds with measurable changes), but the headline is that Viking initiated AAPL for the first time at +2.55pp (+3.59M shares), and Berkshire held its share count unchanged. AAPL share count at Berkshire has now been static for the full 4-quarter window — the position is being managed by price, not by trade. Aggregate 13F holders fell by 155, and the broader institutional picture shows more reducers than increasers (3001 vs 2499), so the curated cohort is more bullish than the rest of the tape.",
+    "TSLA": "TSLA shows up as split in the curated universe — ARK trimmed (−0.51pp, −83K shares) while Viking added (+0.56pp, +794K shares). The aggregate 13F holder count dropped 286, the largest decline in the watchlist outside ORCL and CRM, and 458 funds closed positions vs 181 new initiations. Treat this as a position where mandate (ARK's structural exposure) and idiosyncratic bets drive the action — there is no cross-fund signal worth extracting.",
+    "AVGO": "AVGO is split (3 added, 2 reduced), with Coatue keeping it as a top-5 holding while trimming share count slightly, Tiger Global adding (+1.51pp, +709K shares), D1 adding (+1.54pp, +623K shares), and Whale Rock cutting (−1.62pp, −295K shares) as part of its rotation toward smaller semi-cap names. ARK initiated AVGO (+0.98pp, +408K shares), a notable adjustment to its growth-mandate book. AVGO continues to look like the higher-quality, less-crowded alternative to NVDA in this universe.",
+    "AMD": "AMD is split (1 added, 1 reduced). ARK added (+0.63pp, +138K shares) and Light Street kept it as an 8.35% top-five position with negligible share movement; Coatue sold out entirely. The aggregate ownership picture has put/call ratio at 1.54 — the highest in the watchlist — suggesting growing hedge activity. AMD is no longer riding the NVDA coattail in this universe; the active cohort is differentiating.",
+    "TSM": "TSM is mixed (7 added, 4 reduced) in raw counts but functionally the consensus AI-infrastructure long. Coatue (+4.24pp, +654K shares), Tiger (+4.42pp, +1.84M shares), Altimeter (+2.54pp, +146K shares), Whale Rock (+1.27pp), D1 (+0.99pp, new), Soros (+1.39pp, new), and ARK (small) all added. The major reducer is Lone Pine (−3.07pp, −1.66M shares), the same fund bucking the rest of the cohort on semis broadly. Aggregate 13F holders rose 79 — TSM is the only watchlist ticker with positive QoQ holder breadth. The trade has crystallized.",
+    "ASML": "ASML is mixed but tilting bullish (2 added, 1 reduced) — Coatue initiated (+2.26pp, +496K shares, new), Lone Pine added (+2.14pp), and Light Street added (+0.90pp) while keeping shares essentially flat. Aggregate 13F holders rose 136 — alongside TSM, the only positive QoQ holder breadth reading in the watchlist. The semi-cap-eq theme is showing up at the absolute top of the equipment stack, not just in adjacent names.",
+    "ORCL": "ORCL shows no_change in the curated universe — none of the curated funds reported a position change for this name. The aggregate breadth is dramatic, however: 13F holders fell 398 QoQ, the largest decline in the watchlist, with 580 funds closing vs 198 initiating. The active cohort in this report has no view; the broader institutional tape is exiting. Worth watching whether that gap closes in 2Q26.",
+    "CRM": "CRM is consensus_sell among the curated funds (0 added, 1 reduced — Soros). The aggregate picture is worse: 13F holders down 320, with 563 closures vs 228 initiations. CRM continues to be the watchlist's neglected name — no active fund here is willing to underwrite a turn, and the broader institutional flow is voting with its feet.",
+    "NFLX": "NFLX is consensus_sell (0 added, 1 reduced). Coatue cut hard (−3.97M shares, −0.27pp), Tiger Global held weight steady, and Light Street sold out entirely. The aggregate picture is benign — 13F holders barely moved (+8) and breadth is positive — so this is a curated-cohort signal rather than a market-wide one. The active growth funds are not finding the risk/reward.",
+    "PLTR": "PLTR is consensus_sell (0 added, 1 reduced — only ARK with a small trim). The aggregate 13F holder count dropped 133, with 389 closures against 244 new initiations and a put/call ratio of 1.19. The split between curated funds (which barely touch it) and the broader tape (where retail-adjacent flow shows up in the breadth figures) is the most informative read — PLTR remains a retail/momentum-driven name that the active institutional cohort tracked here is sitting out."
+  },
+  "key_signals": [
+    {
+      "headline": "Semis are the trade — broad, deep, and won by 11 of 12 funds",
+      "tone": "buy",
+      "magnitude": "+63.8pp net · 11 funds · 9 new positions",
+      "detail": "Across Semiconductors as an industry, the curated universe took 29 adds vs 9 reduces, with 9 brand-new positions and only 5 exits. TSM was added by 8 funds, NVDA by 5, AVGO and AMD each by 5+, and the second-tier names ARM, LRCX, TER, ASML, AMAT, QCOM all show positive flow. This is the cleanest single-industry signal in the report.",
+      "refs": [
+        {
+          "label": "Semis theme",
+          "kind": "theme",
+          "href": "#theme-semiconductors"
+        },
+        {
+          "label": "TSM",
+          "kind": "ticker",
+          "href": "#ticker-TSM"
+        },
+        {
+          "label": "NVDA",
+          "kind": "ticker",
+          "href": "#ticker-NVDA"
+        },
+        {
+          "label": "LRCX",
+          "kind": "ticker",
+          "href": "#auto-LRCX"
+        },
+        {
+          "label": "MKSI",
+          "kind": "ticker",
+          "href": "#auto-MKSI"
+        }
+      ]
+    },
+    {
+      "headline": "Software is being de-grossed in two layers",
+      "tone": "sell",
+      "magnitude": "−15.4pp infra · −11.5pp app · 13 of 15 moves are reductions",
+      "detail": "Software-Infrastructure printed −15.36pp net (MSFT consensus_sell, CFLT exited by 2 funds, only CRWV bucking the trend at +4.26pp). Software-Application is worse: −11.46pp net with 13 reduces against 2 adds and 7 outright exits including APP, FIG, ESTC, NAVN, SNOW, SHOP. Every active growth manager except Lone Pine cut software exposure in 1Q26.",
+      "refs": [
+        {
+          "label": "Software Infra",
+          "kind": "theme",
+          "href": "#theme-software-infrastructure"
+        },
+        {
+          "label": "Software App",
+          "kind": "theme",
+          "href": "#theme-software-application"
+        },
+        {
+          "label": "MSFT",
+          "kind": "ticker",
+          "href": "#ticker-MSFT"
+        },
+        {
+          "label": "APP",
+          "kind": "ticker",
+          "href": "#auto-APP"
+        }
+      ]
+    },
+    {
+      "headline": "MSFT is the cleanest sell signal on the board",
+      "tone": "sell",
+      "magnitude": "0 funds added · 4 reduced · Lone Pine exited",
+      "detail": "Zero curated funds added to MSFT; four reduced it in size. Tiger cut −4.87pp (−2.98M shares), Coatue −3.10pp (−2.69M), Viking −1.74pp, Altimeter −1.59pp; Lone Pine sold out entirely. For a name that was a default-long for two cycles, this is the most coordinated unwind in the universe.",
+      "refs": [
+        {
+          "label": "MSFT",
+          "kind": "ticker",
+          "href": "#ticker-MSFT"
+        }
+      ]
+    },
+    {
+      "headline": "NVDA: consensus buy with extreme concentration at the top",
+      "tone": "buy",
+      "magnitude": "Altimeter 28.57% · Dragoneer 21.66% · Tiger 9.17%",
+      "detail": "NVDA is consensus_buy in the curated universe (3 added, 1 reduced), but the additions are at the conviction extremes. Altimeter holds NVDA at 28.57% of book after a +5.89pp add; Dragoneer at 21.66% after +10.89pp. Tiger added +1M shares. The lone reducer, Coatue, is rotating into TSM/LRCX/AMAT — a thesis migration deeper into the stack rather than a sell signal on NVDA itself.",
+      "refs": [
+        {
+          "label": "NVDA",
+          "kind": "ticker",
+          "href": "#ticker-NVDA"
+        },
+        {
+          "label": "Altimeter",
+          "kind": "fund",
+          "href": "#fund-0001541617"
+        },
+        {
+          "label": "Dragoneer",
+          "kind": "fund",
+          "href": "#fund-0001602189"
+        }
+      ]
+    },
+    {
+      "headline": "Berkshire's loudest tech quarter in years — initiated GOOGL",
+      "tone": "buy",
+      "magnitude": "+36.4M shares · +3.89pp weight · new",
+      "detail": "Berkshire initiated GOOGL at +3.89pp (+36.4M shares — now 5.93% of book) and DAL at +1.01pp (+39.8M shares, new). AAPL share count unchanged but weight slipped −0.61pp on price. AMZN exited entirely. Turnover printed 0.66 vs 0.05–0.17 the prior three quarters. The vs-SP500 trace flipped from −10.23% (2Q25) to +3.81% (1Q26). This reads more like Greg Abel's hand than Buffett's.",
+      "refs": [
+        {
+          "label": "Berkshire",
+          "kind": "fund",
+          "href": "#fund-0001067983"
+        },
+        {
+          "label": "GOOGL",
+          "kind": "ticker",
+          "href": "#ticker-GOOGL"
+        }
+      ]
+    },
+    {
+      "headline": "Semi-cap-eq theme emerges as a standalone trade",
+      "tone": "buy",
+      "magnitude": "+13.5pp net · LRCX, MKSI, ASML, AMAT, GLW, AEIS",
+      "detail": "Hardware-Equipment-and-Parts printed +13.51pp net with 3 new positions and zero exits — MKSI +8.66pp (Whale Rock new, Light Street +4.78pp), GLW +5.08pp (Lone Pine new), CLS split. Whale Rock's full slate of new buys is semi-cap-eq (AEIS, MKSI, LRCX, TSEM, VIAV, WDC). LRCX is consensus_buy across 3 funds with +9.33pp net. The picks-and-shovels trade has matured into its own theme.",
+      "refs": [
+        {
+          "label": "Hardware & Equipment",
+          "kind": "theme",
+          "href": "#theme-hardware-equipment-and-parts"
+        },
+        {
+          "label": "LRCX",
+          "kind": "ticker",
+          "href": "#auto-LRCX"
+        },
+        {
+          "label": "MKSI",
+          "kind": "ticker",
+          "href": "#auto-MKSI"
+        }
+      ]
+    },
+    {
+      "headline": "RDDT capitulation — 4 of 5 funds trimmed or exited",
+      "tone": "sell",
+      "magnitude": "−5.63pp net · 1 new · 1 exit · 4 reduces",
+      "detail": "Reddit is the universe's clearest 'we changed our minds' trade. Coatue freshly bought RDDT in 4Q24, then cut −2.76M shares in 1Q26. Tiger trimmed −1.50pp. Light Street sold out. D1 reduced. Only Viking initiated a small new position (+0.96pp). The reversal is the loudest contradiction-of-prior-thesis in the report.",
+      "refs": [
+        {
+          "label": "RDDT",
+          "kind": "ticker",
+          "href": "#auto-RDDT"
+        }
+      ]
+    },
+    {
+      "headline": "AUM compression at the growth shops — the 2Q25 lead is gone",
+      "tone": "mixed",
+      "magnitude": "Coatue −27% · Tiger −23% · Dragoneer −34% · Altimeter −14%",
+      "detail": "Across the 4-quarter window 2Q25 → 1Q26: Coatue $35.9B → $29.1B, Tiger $34.1B → $22.8B, Altimeter $6.9B → $5.7B, Dragoneer $4.9B → $3.0B. The vs-SP500 trajectory tells the same story: Coatue +27.13% to −1.49%, Altimeter +25.33% to −5.08%, Tiger +12.54% to −9.13%. The cohort outperformed massively in 2Q25; that lead has fully evaporated.",
+      "refs": [
+        {
+          "label": "Coatue",
+          "kind": "fund",
+          "href": "#fund-0001135730"
+        },
+        {
+          "label": "Tiger",
+          "kind": "fund",
+          "href": "#fund-0001167483"
+        },
+        {
+          "label": "Altimeter",
+          "kind": "fund",
+          "href": "#fund-0001541617"
+        },
+        {
+          "label": "Dragoneer",
+          "kind": "fund",
+          "href": "#fund-0001602189"
+        }
+      ]
+    },
+    {
+      "headline": "Semi-cap-eq is the highest-conviction sub-theme of the quarter",
+      "tone": "buy",
+      "magnitude": "LRCX +9.33pp · MKSI +8.66pp · GLW +5.08pp · TER +4.27pp",
+      "detail": "Beyond the watchlist, the picks-and-shovels trade is the cleanest cross-fund signal. LRCX is consensus_buy across Coatue, Whale Rock (new), and Tiger Global. MKSI is consensus_buy across Light Street and Whale Rock (new). GLW (Corning) was initiated by Lone Pine and added by Whale Rock. TER (Teradyne) was a brand-new +4.43pp position at Lone Pine. The theme runs across the entire equipment stack — wafer-fab to optical components to display glass.",
+      "refs": [
+        {
+          "label": "LRCX",
+          "kind": "ticker",
+          "href": "#auto-LRCX"
+        },
+        {
+          "label": "MKSI",
+          "kind": "ticker",
+          "href": "#auto-MKSI"
+        },
+        {
+          "label": "GLW",
+          "kind": "ticker",
+          "href": "#auto-GLW"
+        },
+        {
+          "label": "TER",
+          "kind": "ticker",
+          "href": "#auto-TER"
+        },
+        {
+          "label": "Hardware Equipment",
+          "kind": "theme",
+          "href": "#theme-hardware-equipment-and-parts"
+        }
+      ]
+    }
+  ],
+  "theme_takes": {
+    "Semiconductors": "The largest cross-fund signal in the report. 11 of 12 curated funds added to at least one semi name, with 9 brand-new initiations against 5 outright exits — a +63.82pp net weight shift industry-wide. TSM is the consensus play (8 funds touched it positively); NVDA remains a concentration trade at the conviction extremes (Altimeter 28.57%, Dragoneer 21.66%); the second tier (LRCX, TER, AMAT, ARM, ASML) marks the migration from foundry exposure into wafer-fab equipment. Only Lone Pine bucked the cohort, trimming TSM −3.07pp.",
+    "Internet Content & Information": "Mixed at the top, decisive at the bottom. META is the cleanest growth consensus_buy in the universe (+19.84pp net across 7 funds, including Dragoneer's brand-new 13.59% position and Viking's first-ever META initiation). GOOGL is mixed but moved by Berkshire's new 36.4M-share position. RDDT is the universe's clearest capitulation (4 of 5 funds trimming or exiting), and DASH is being shed (Lone Pine sold out, Coatue cut −3.81M shares). The cohort is concentrating in mega-cap platforms while exiting their late-2024 growth picks.",
+    "Specialty Retail": "AMZN looks like consensus_sell at the curated level (10 of 12 funds touched it, 6 reduced) despite strong fundamentals — even Berkshire exited. The story underneath is rotation: CPNG (consensus_buy, 4 funds, +6.54pp) and NU adjacent attract the capital that's leaving AMZN, while MELI sees three exits (Dragoneer, Whale Rock, Altimeter) offset by D1 and a Tiger initiation. The active book is differentiating between EM e-commerce winners and the US mega-cap that already worked.",
+    "Software - Infrastructure": "−15.36pp net is the second-largest single-direction industry shift. MSFT is consensus_sell with four trims and zero adds (Lone Pine exited). CFLT was sold out by Light Street and Altimeter. The standout exception is CRWV (CoreWeave), which is consensus_buy across Altimeter, Soros, and ARK at +4.26pp net — the only AI-software adjacent name still gaining sponsorship. The trade is 'sell the model-layer, hold the GPU-rental infrastructure.'",
+    "Hardware, Equipment & Parts": "The semi-cap-eq theme that has matured into its own bucket. +13.51pp net across 4 funds, 3 brand-new positions, zero exits. MKSI was initiated by Whale Rock (+3.88pp new) and added by Light Street (+4.78pp). GLW (Corning) was initiated by Lone Pine at +4.03pp. Celestica (CLS) is split. The pattern is consistent across the AI-infrastructure manager cohort: own the equipment that builds the chips, not the chips themselves.",
+    "Software - Application": "The deepest reversal in the report. 13 reduces against 2 adds, 7 outright exits, −11.46pp net. AppLovin (APP) is the most-trafficked name on the sell side — 4 of 5 funds reduced (only Lone Pine added). Tiger sold out of FIG and ESTC. Coatue exited SNOW and ADBE. Dragoneer exited NAVN. Lone Pine exited DASH and AMZN-adjacent SHOP. The software-as-AI-monetization narrative is no longer being underwritten by this cohort.",
+    "Renewable Utilities": "The 'AI needs power' theme is alive but choppy. Constellation Energy (CEG) is split — Coatue added +1.84pp but Light Street sold out. GE Vernova (GEV) is consensus_buy with +6.55pp net across 2 funds, sitting in Coatue's top 5. Lone Pine also kept VST as a top holding. The thesis hasn't been abandoned, but the cohort is being selective about which power name to own.",
+    "Consumer Electronics": "AAPL is the only ticker, but it pulled 4 curated funds into a split outcome. Viking's brand-new +2.55pp / +3.59M-share position is the headline. Berkshire's share count is unchanged, with the −0.61pp weight slip purely price-driven. The active cohort is more constructive on AAPL than the broader 13F tape, where reducers outnumbered increasers 3001 vs 2499.",
+    "Communication Equipment": "Lumentum (LITE) is the only ticker, but it pulled two funds into a consensus-buy print — Tiger Global initiated +0.42pp / new shares, and Light Street added +0.38pp new. Optical-networking exposure is a quiet adjacent play on the same datacenter buildout that's driving the semi-cap-eq trade; the two funds initiating it together is the signal here."
+  },
+  "auto_ticker_takes": {
+    "MELI": "MercadoLibre is split (2 added, 3 reduced) but the granularity matters: three growth funds (Dragoneer, Whale Rock, Altimeter) all exited completely, while D1 added and Tiger Global initiated +1.02pp new. The 3 exits at −7.04pp / −2.53pp / −2.07pp signal a thesis abandonment from former owners, while the 2 fresh sponsors signal opportunistic value-buying after the de-rate. Net −9.09pp is the largest absolute weight movement among auto-tickers.",
+    "CPNG": "Coupang is consensus_buy (3 added, 1 reduced) with two brand-new positions — Light Street +3.72pp and D1 +1.95pp — joining Dragoneer's existing 17.52% (which they grew by +6.42pp / +6.28M shares). Altimeter exited, which removes one of the prior anchor owners. The trade has rotated through holders but the net sponsorship is firmly positive.",
+    "RDDT": "Reddit is the universe's clearest capitulation. Coatue (which initiated the position in 4Q24) cut −2.76M shares. Tiger trimmed −1.50pp. Light Street sold out. D1 reduced. Only Viking initiated a small +0.96pp position. The pattern of 4 reductions / 1 fresh entry on a name freshly bought by the cohort a quarter ago is the loudest 'we were wrong' signal in the report.",
+    "APP": "AppLovin is consensus_sell — 4 of 5 funds reduced, only Lone Pine added (+0.78pp on +684K shares). Whale Rock cut −3.39pp, D1 −1.84pp, Tiger −1.19pp, Coatue −0.08pp. No new positions, no exits, just broad-based de-grossing. APP was a 2024 winner across this cohort; the 1Q26 read says the trade is being taken off without anyone exiting fully — yet.",
+    "ARM": "Arm Holdings is mixed but tilts bullish. Altimeter's brand-new +4.55pp position (+1.72M shares) is the headline — they added ARM into an already-concentrated AI-infrastructure book. Whale Rock initiated +0.88pp new. Coatue exited, which is consistent with Coatue's broader software/IP-trim and rotation into chip-equipment. Net +5.12pp.",
+    "DASH": "DoorDash is mixed — Lone Pine sold out (−4.21pp, −2.53M shares), Coatue cut −3.81M shares, while D1 initiated +1.92pp new. The exits dominate magnitude (net −3.24pp), and the D1 entry looks more like a contrarian setup than a consensus call. Worth watching whether D1 stays alone here.",
+    "LRCX": "Lam Research is consensus_buy across 3 funds with +9.33pp net — the largest single-stock positive weight movement among auto-tickers. Coatue made LRCX a top-5 holding at 7.38% (+5.29pp). Whale Rock initiated +2.64pp new. Tiger added +1.40pp. Together with TSM and AMAT, this is the load-bearing semi-cap-eq trade.",
+    "CFLT": "Confluent is consensus_sell — both funds that owned it exited completely. Light Street −4.24pp out, Altimeter −3.15pp on −6.93M shares out. The full exit by two anchor growth holders is consistent with the broader software-infrastructure de-grossing, but the cleanliness of the move (no one held on) is the standout.",
+    "MKSI": "MKS is consensus_buy with +8.66pp net — Light Street added +4.78pp / +103K shares, Whale Rock initiated +3.88pp new / +1.31M shares. Two of the smaller, more concentrated growth shops both leaning into the same name on the semi-cap-eq theme. No exits.",
+    "CRWV": "CoreWeave is consensus_buy across 3 funds with +4.26pp net — Altimeter added +2.66pp / +1.29M shares, Soros added +0.99pp / +1.12M shares, ARK added +0.61pp / +614K shares. The only AI-software-infrastructure name still gaining ground in the cohort. Acts as the natural hedge to the broader software de-grossing — the cohort still wants exposure to the GPU rental layer.",
+    "CEG": "Constellation Energy is split — Coatue added +1.84pp despite reducing shares (a price-driven weight gain on a name they're trimming), while Light Street sold out completely. The 'AI needs power' theme is intact in aggregate but no longer being expressed through CEG specifically.",
+    "GLW": "Corning is consensus_buy with +5.08pp net — Lone Pine initiated +4.03pp new / +3.72M shares, Whale Rock added +1.05pp. A non-obvious semi-supply-chain bet (display glass + fiber optic) showing up at two unrelated growth shops in the same quarter.",
+    "TER": "Teradyne is split (1 added, 1 reduced) but the magnitude favors the bull side — Lone Pine's brand-new +4.43pp position vs ARK's −0.16pp small trim. As semi-cap-eq exposure goes, TER is showing up in fewer mainstream growth books than LRCX or AMAT, making Lone Pine's initiation a contrarian-within-cohort move."
+  }
+}

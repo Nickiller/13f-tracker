@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Raw FMP cache — large, regenerable, not safe to publish wholesale.
+cache/
+
+# Python build artifacts
+__pycache__/
+*.pyc
+*.pyo
+
+# Stale dated HTML reports (keep only the latest; index.html points at it)
+output/13F_2026q1_20260521.html
+
+# Local secrets — defensive, even though this project reads keys from
+# ../wiki-earnings-review/config.local.json which lives outside the repo.
+.env
+*.local.json

@@ -1,0 +1,24 @@
+# FMP /profile industry names that count as "tech" for the cross-fund themes
+# and auto-tickers sections. Industries not in this list are filtered out of
+# the report. Edit to taste.
+#
+# Categories below include AI-power utilities (Renewable Utilities) — comment
+# out CEG/GEV if you want a stricter tech-only view.
+tech_industries:
+  - Semiconductors
+  - Semiconductor Equipment & Materials
+  - Software - Infrastructure
+  - Software - Application
+  - Information Technology Services
+  - Hardware, Equipment & Parts
+  - Communication Equipment
+  - Computer Hardware
+  - Electronic Components
+  - Electronic Gaming & Multimedia
+  - Internet Content & Information
+  - Internet Retail
+  - Specialty Retail              # e-commerce platforms: AMZN, MELI, CPNG
+  - Consumer Electronics          # AAPL
+  - Solar
+  - Renewable Utilities           # AI-power trade: CEG, GEV (remove for strict tech)
+  - Telecom Services
